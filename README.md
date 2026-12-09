@@ -2,6 +2,8 @@
 
 A construction fleet and equipment platform: tracking, telemetry, projects, logistics, rentals and usage-based billing for owned, rented-in and rented-out equipment.
 
+**Live:** [Proposal](https://i-redspector.github.io/yardline/proposal/) · [Interactive prototype](https://i-redspector.github.io/yardline/prototype/) · [Proposal PDF](submission/Yardline-proposal.pdf)
+
 This repository is a contest submission. It holds the technical proposal, a working interactive prototype, and reference code for the two parts that decide billing accuracy: the J1939 decoder and the hours-ledger rating engine.
 
 | Folder | What it is | How to check it |

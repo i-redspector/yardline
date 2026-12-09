@@ -94,7 +94,7 @@ footer{padding:40px 0 64px;color:var(--mute);font-size:14px}
     <div><b>Phase 3, 20 weeks</b><span>Prediction, optimisation, more OEMs, sensors, video readiness</span></div>
     <div><b>About 350 person-weeks</b><span>Estimate across all three phases, ±20%</span></div>
   </div>
-  <div class="links"><a class="p" href="../prototype/index.html">Open the interactive prototype</a><a href="#repo">What is in the repository</a></div>
+  <div class="links"><a class="p" href="https://i-redspector.github.io/yardline/prototype/">Open the interactive prototype</a><a href="https://github.com/i-redspector/yardline">Source code on GitHub</a><a href="#repo">What is in the repository</a></div>
 </div></header>
 
 <nav class="toc" aria-label="Sections"><div class="wrap">
@@ -488,7 +488,7 @@ score       = 100 &times; (w_t&middot;time + w_c&middot;cost + w_r&middot;certai
 
 <section id="ui"><div class="col">
   <h2><small>UI designs</small>One console, a view per role, and a customer portal that shows only the customer&rsquo;s own work</h2>
-  <p>The prototype in <code>prototype/</code> is a working front end with simulated data: positions move every 5 seconds, alerts can be acknowledged and assigned, recovery options re-rank as weights change, the rate check recalculates, and the CAN decoder decodes what you paste. It opens straight from the file system; no build step.</p></div>
+  <p>The prototype (<a href="https://i-redspector.github.io/yardline/prototype/">open it here</a>, source in <code>prototype/</code>) is a working front end with simulated data: positions move every 5 seconds, alerts can be acknowledged and assigned, recovery options re-rank as weights change, the rate check recalculates, and the CAN decoder decodes what you paste. It opens straight from the file system; no build step.</p></div>
   <div class="shots">
     <figure class="wide"><img src="img/map.png" alt="Live map with geofenced sites, roads, a low bridge and equipment markers, with the asset list on the left and EX-209 details on the right"><figcaption>Live map. Black is working, yellow is idle, red is down. The detail panel shows live CAN readings, today&rsquo;s working/idle strip with idle cost, faults and route playback.</figcaption></figure>
     <figure><img src="img/alerts.png" alt="Alert detail with cost estimate, recommended action and escalation timeline"><figcaption>Alerts: cost and its basis, recommended action, escalation timeline, the rule that fired.</figcaption></figure>
@@ -621,6 +621,7 @@ score       = 100 &times; (w_t&middot;time + w_c&middot;cost + w_r&middot;certai
 
 <section id="repo"><div class="col">
   <h2><small>Repository</small>What is built and how to run it</h2>
+  <p>Source: <a href="https://github.com/i-redspector/yardline">github.com/i-redspector/yardline</a>. Live prototype: <a href="https://i-redspector.github.io/yardline/prototype/">i-redspector.github.io/yardline/prototype</a>.</p>
   <div class="scroll"><table>
     <tbody>
       <tr><td><code>prototype/</code></td><td>Interactive front end: live map, alerts, recovery plan, hours and billing, projects, field apps, devices, customer portal. Open <code>prototype/index.html</code>.</td></tr>
