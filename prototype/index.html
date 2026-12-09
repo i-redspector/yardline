@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yardline prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><i></i>Yardline</div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#map">Live map</a>
+      <a href="#alerts">Alerts<b id="crit-badge" hidden>0</b></a>
+      <a href="#plan">Recovery plan</a>
+      <a href="#billing">Hours and billing</a>
+      <a href="#projects">Projects</a>
+      <a href="#field">Field apps</a>
+      <a href="#devices">Devices</a>
+      <a href="#customer">Customer portal</a>
+    </nav>
+    <div class="clock"><span class="live" aria-hidden="true"></span><span id="clockdate"></span><b id="clock" class="num">10:58:00</b><span class="tenant">· Halvorsen Civil</span></div>
+  </header>
+
+  <main class="view view-host">
+    <!-- live map -->
+    <section id="v-map" class="mapview" hidden>
+      <aside class="side">
+        <div class="filters">
+          <input type="search" id="f-q" placeholder="Search code, model, operator" aria-label="Search equipment">
+          <div style="display:grid;gap:8px">
+            <select id="f-project" aria-label="Project"></select><select id="f-cat" aria-label="Equipment class"></select>
+          </div>
+          <div class="chips" id="f-state">
+            <button class="chip" data-s="all" aria-pressed="true">All</button><button class="chip" data-s="working" aria-pressed="false">Working</button><button class="chip" data-s="idle" aria-pressed="false">Idle</button><button class="chip" data-s="travel" aria-pressed="false">Moving</button><button class="chip" data-s="off" aria-pressed="false">Off</button><button class="chip" data-s="alert" aria-pressed="false">Alerts</button>
+          </div>
+          <div class="mute" style="font-size:13px"><span id="count"></span> machines</div>
+        </div>
+        <div class="alist"></div>
+      </aside>
+      <div class="mapwrap" id="mapwrap"></div>
+      <aside class="detail" id="detail"></aside>
+      <div class="drawer"><div class="alist"></div></div>
+    </section>
+
+    <!-- alerts -->
+    <section id="v-alerts" class="alerts" hidden>
+      <div class="list">
+        <div class="lhead"><div class="chips" id="al-filter"></div>
+          <div class="mute" style="font-size:13px">Critical and High delivered within 60 s: <b style="color:var(--ink)">p95 23 s</b> over the last 7 days. 1 fallback from push to SMS.</div></div>
+        <div id="al-list"></div>
+      </div>
+      <div class="body" id="al-body"></div>
+    </section>
+
+    <!-- recovery plan -->
+    <section id="v-plan" hidden><div class="page">
+      <h1>Moving EX-131 from Harbor Road restarts the trench soonest and at the lowest cost</h1>
+      <p class="lede">EX-209 stopped at 10:41 with coolant over-temperature. Task 02-315 trenching, Sta 12+40 to 14+10. A 6-person crew at $412/h is standing; pipe delivery DL-3392 arrives 13:30; liquidated damages of $4,500/day start Friday with 1 day of float left.</p>
+      <div class="card flat" style="margin-bottom:8px"><h3>Weights</h3><div class="weights" id="plan-weights"></div></div>
+      <div id="plan-opts"></div>
+      <div class="split" style="margin:10px 0 28px"><span><i class="sw" style="background:var(--ink)"></i>Rent and transport</span><span><i class="sw" style="background:var(--yellow)"></i>Crew standing time</span><span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--crit) 0 2px,transparent 2px 5px)"></i>Expected liquidated damages</span><span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="currentColor" stroke-width="6" stroke-dasharray="4 3"/></svg>Uncertain restart window</span></div>
+      <div id="plan-log" style="max-width:820px"></div>
+      <p class="note">Phase 2 ranks with rules and weighted scores. Every decision and the real restart time are stored, which is the training data for the phase 3 delay and failure models. Sample data.</p>
+    </div></section>
+
+    <!-- billing -->
+    <section id="v-billing" hidden><div class="page">
+      <h1>Ridgeway invoice 88412 is $2,085.90 above the hours EX-214 actually worked</h1>
+      <p class="lede">Contract RC-5521, 30 t excavator, $1,150 day / $3,450 week / $9,800 four weeks, 8 h/day allowance, overtime at half the pro-rata rate. On rent 2 Nov, called off 13 Nov, breakdown on 10 Nov.</p>
+      <div class="cal" id="bill-cal" aria-label="Daily engine hours on rent"></div>
+      <div class="split" style="margin:10px 0 28px"><span><i class="sw" style="background:var(--ink)"></i>Productive</span><span><i class="sw" style="background:var(--yellow)"></i>Idle</span><span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 5px)"></i>Adjustment, approved</span><span><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="var(--crit)" stroke-dasharray="3 3"/></svg>8 h daily allowance</span><span style="color:var(--crit)">Dashed red days: billed after call-off</span></div>
+      <div class="grid2">
+        <div><h2>Expected from the approved ledger</h2><div class="scroll"><table><thead><tr><th>Code</th><th>Line</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody id="bill-exp"></tbody></table></div></div>
+        <div><h2>What the supplier billed</h2><div class="scroll"><table><thead><tr><th>Code</th><th>Line</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody id="bill-sup"></tbody></table></div></div>
+      </div>
+      <div style="margin-top:24px;max-width:900px"><h2>Findings</h2><div id="bill-find"></div>
+        <div class="chips" style="margin-top:14px"><button class="btn primary" id="dispute">Prepare dispute with evidence</button><span class="mute" style="font-size:14px;align-self:center">Invoice approval is held while a finding is open.</span></div>
+        <div id="dispute-box" hidden><div class="copybox" id="dispute-text"></div><button class="btn sm" id="copy-dispute" style="margin-top:8px">Copy text</button></div></div>
+      <h2 style="margin-top:36px">Hours ledger, append-only</h2>
+      <p class="mute" style="margin-top:-6px;max-width:72ch">The 12 Nov reading has a 2 h tracker gap. The site lead photographed the hour meter; the correction is a new entry that points at the original, approved by someone other than its author. Every invoice line above links to these entry ids.</p>
+      <div class="scroll"><table class="stack-t"><thead><tr><th>Entry</th><th>Day</th><th>Source</th><th class="r">Engine h</th><th class="r">Productive</th><th class="r">Idle</th><th>Quality / reason</th><th>Approved by</th></tr></thead><tbody id="bill-ledger"></tbody></table></div>
+      <div class="calc" style="margin-top:36px">
+        <div class="card flat"><h2>Rate check</h2><p class="mute" style="margin-top:-6px;font-size:14px">Rent is priced with the cheapest mix of four-week, week and day rates, so 5 days never cost more than a week.</p>
+          <label class="field">Billable days on rent <b id="c-days-v" style="color:var(--ink)"></b><input type="range" id="c-days" min="1" max="60"></label>
+          <label class="field" style="margin-top:10px">Engine hours in the period <b id="c-hours-v" style="color:var(--ink)"></b><input type="range" id="c-hours" min="0" max="500" step="0.5"></label></div>
+        <div id="calc-out"></div>
+      </div>
+      <div class="grid2" style="margin-top:36px">
+        <div><h2>Hourly hire: C-07 crane, 16–18 Nov</h2><div class="scroll"><table><tbody>
+          <tr><td>Productive hours</td><td class="r num">9.2 h × $185.00</td><td class="r num">$1,702.00</td></tr>
+          <tr><td>Idle hours at 50%</td><td class="r num">3.4 h × $92.50</td><td class="r num">$314.50</td></tr>
+          <tr><td>Top-up to 4 h daily minimum (16 Nov)</td><td class="r num">0.9 h × $185.00</td><td class="r num">$166.50</td></tr>
+          <tr><td>Overtime premium above 8 h (17 Nov)</td><td class="r num">1.5 h × $92.50</td><td class="r num">$138.75</td></tr>
+          <tr><td>Delivery and collection</td><td></td><td class="r num">$600.00</td></tr>
+          <tr class="total"><td>Total</td><td></td><td class="r num">$2,921.75</td></tr></tbody></table></div>
+          <p class="mute" style="font-size:13px">18 Nov: no engine hours, so no daily minimum is charged.</p></div>
+        <div><h2>Chargeback: owned loader L-31</h2><div class="scroll"><table><tbody>
+          <tr><td>Rates</td><td class="r num" colspan="2">$38/h ownership · $41/h working · $17/h idle</td></tr>
+          <tr><td>Riverside Interchange, 02-220 Backfill</td><td class="r num">15.7 h</td><td class="r num">$1,149.10</td></tr>
+          <tr><td>Harbor Road Culvert, 03-110 Culvert base</td><td class="r num">6.4 h</td><td class="r num">$484.00</td></tr>
+          <tr class="total"><td>Total charged to projects</td><td class="r num">22.1 h</td><td class="r num">$1,633.10</td></tr></tbody></table></div>
+          <p class="mute" style="font-size:13px">Every figure on this page is produced by the reference engine in reference/billing and checked by its tests.</p></div>
+      </div>
+      <p class="note">Sample data.</p>
+    </div></section>
+
+    <!-- projects -->
+    <section id="v-projects" hidden><div class="page">
+      <h1>Riverside Interchange used 69% of planned machine hours; a rented excavator is barely working</h1>
+      <p class="lede">This week to date, Mon 16 to Wed 18 Nov. EX-216 is on rent from Ridgeway at $493/day and has worked 3.1 of 18 planned hours. DZ-07 and L-31 can cover ramp D; calling it off saves about $2,465 a week.</p>
+      <div class="kpis" id="pj-kpis"></div>
+      <div class="grid2">
+        <div><h2>Planned against actual, by machine</h2><div class="split" style="margin:-4px 0 8px"><span><i class="sw" style="background:var(--ink)"></i>Working</span><span><i class="sw" style="background:var(--yellow)"></i>Idle</span><span><i class="sw" style="background:var(--panel)"></i>Planned, not used</span></div>
+          <div class="scroll"><table class="stack-t"><thead><tr><th>Machine</th><th>Planned vs actual</th><th class="r">Working</th><th class="r">Idle cost</th><th></th></tr></thead><tbody id="pj-rows"></tbody></table></div></div>
+        <div><h2>Equipment cost by cost code</h2><p class="mute" style="font-size:14px;margin-top:-6px">Bar: actual to date. Line under it: budget to date. Owned machines are charged through the chargeback rates; rentals at rated cost.</p>
+          <div class="scroll"><table class="stack-t"><thead><tr><th>Cost code</th><th>Actual vs budget</th><th class="r">Actual</th><th class="r">Budget</th></tr></thead><tbody id="pj-codes"></tbody></table></div></div>
+      </div>
+      <p class="note">Sample data.</p>
+    </div></section>
+
+    <!-- field apps -->
+    <section id="v-field" hidden><div class="page">
+      <h1>Field apps keep working without signal and sync when it returns</h1>
+      <p class="lede">One React Native app with three roles. Inspections, delivery proof and install records are saved on the phone first, each with its own id, so a retry can never create a duplicate.</p>
+      <div class="phones">
+        <div class="phone"><div class="ps">
+          <div><div class="status"><span>10:58</span><span>No service</span></div><div class="offline">Offline · <span id="q-count">3</span> changes waiting to sync</div></div>
+          <div class="pbar"><small>Operator · pre-start check</small><h3>EX-118 · 21 t excavator</h3><small>Northgate Medical Campus</small></div>
+          <div class="pbody"><div id="insp-list"></div><p class="mute" style="font-size:12px;margin:10px 0 0">A failed item opens a defect work order and can block the machine if the template says so.</p></div>
+          <div class="pfoot"><button class="btn primary" id="insp-submit">Submit inspection</button></div></div></div>
+
+        <div class="phone"><div class="ps">
+          <div class="status"><span>09:46</span><span>LTE</span></div>
+          <div class="pbar"><small>Driver · proof of delivery</small><h3>DL-3398 · Rebar 16 mm</h3><small>Riverside Interchange, gate 1</small></div>
+          <div class="pbody">
+            <div class="qty"><span>Bundles accepted</span><button class="btn sm" data-pod="a:-1" aria-label="Fewer accepted">−</button><b class="num" id="pod-a" style="min-width:22px;text-align:center">10</b></div>
+            <div class="qty"><span>Bundles rejected<br><small class="mute">bent ends, 2 photos</small></span><button class="btn sm" data-pod="r:-1" aria-label="Fewer rejected">−</button><b class="num" id="pod-r" style="min-width:22px;text-align:center">2</b></div>
+            <div class="qty" style="grid-template-columns:minmax(0,1fr) auto"><span>Add one</span><span class="chips"><button class="btn sm" data-pod="a:1">Accepted +</button><button class="btn sm" data-pod="r:1">Rejected +</button></span></div>
+            <p style="margin:12px 0 6px;font-size:13px" class="mute">Signature, R. Patel (site receiver)</p>
+            <canvas id="sig" class="sig" aria-label="Signature pad"></canvas>
+            <button class="btn sm" id="pod-clear" style="margin-top:6px">Clear</button>
+            <p class="mute" style="font-size:12px">GPS 3 m inside the site geofence at 09:46. The customer sees this delivery and nothing else.</p></div>
+          <div class="pfoot"><button class="btn primary" id="pod-submit">Confirm delivery</button></div></div></div>
+
+        <div class="phone"><div class="ps">
+          <div class="status"><span>07:31</span><span>LTE</span></div>
+          <div class="pbar"><small>Installer · new tracker</small><h3>EX-216 · FMC650</h3><small>IMEI 357544371014420, scanned</small></div>
+          <div class="pbody">
+            <div class="check"><span>Power, constant 24 V</span><span class="tag ok">25.1 V</span></div>
+            <div class="check"><span>Ignition input follows key</span><span class="tag ok">Pass</span></div>
+            <div class="check"><span>CAN tap, listen-only</span><span class="tag ok">250 kbit/s</span></div>
+            <div class="check"><span>Bus resistance, key off</span><span class="tag ok">60 Ω, no terminator added</span></div>
+            <div class="check"><span>PGNs seen</span><span class="mute num" style="font-size:12px">61444 65253 65262 65266 65276 65226</span></div>
+            <p class="mute" style="font-size:12px;margin:10px 0 4px">Live frames</p>
+            <div class="frames" id="frames"></div></div>
+          <div class="pfoot"><button class="btn primary">Finish and attach photos</button></div></div></div>
+      </div>
+      <p class="note">Sample data.</p>
+    </div></section>
+
+    <!-- devices -->
+    <section id="v-devices" hidden><div class="page">
+      <h1>5 of 412 trackers need attention; the rest reported in the last 15 minutes</h1>
+      <p class="lede">Device health raises its own alerts: power loss, missing CAN data, tamper, failed firmware updates and data allowance. Below, the CAN decoder used by the ingestion service, running in the page.</p>
+      <div class="scroll"><table class="stack-t"><thead><tr><th>Asset</th><th>Device</th><th>Power</th><th>Last position</th><th>Last CAN</th><th>Data this month</th><th>Firmware</th><th>Issue</th></tr></thead><tbody id="dev-rows"></tbody></table></div>
+      <div class="grid2" style="margin-top:36px">
+        <div><h2>J1939 decoder</h2><p class="mute" style="font-size:14px;margin-top:-6px">Paste a 29-bit identifier and up to 8 data bytes. Not-available and error values are kept as quality flags and never stored as numbers.</p>
+          <form id="dec-form" class="decode"><input type="text" id="dec-in" value="18FEEE00 87 FF FF FF FF FF FF FF" aria-label="CAN frame" class="mono"><button class="btn primary">Decode</button></form>
+          <div class="chips" style="margin-top:8px">
+            <button class="chip" data-frame="0CF00400 F0 7D A5 90 33 00 FF FF">Engine speed</button>
+            <button class="chip" data-frame="18FEE500 FD 77 01 00 FF FF FF FF">Engine hours</button>
+            <button class="chip" data-frame="18FEFC00 FF FE FF FF FF FF FF FF">Fuel level error</button>
+            <button class="chip" data-frame="18FECA00 14 FF 6E 00 00 03 FF FF">DM1 fault</button></div>
+          <div id="dec-out"></div></div>
+        <div><h2>Live frames from EX-209</h2><div class="scroll"><table class="console"><thead><tr><th>Time</th><th>ID</th><th>PGN</th><th>SA</th><th>Data</th><th>Decoded</th></tr></thead><tbody id="con-rows"></tbody></table></div></div>
+      </div>
+      <p class="note">Sample data.</p>
+    </div></section>
+
+    <!-- customer -->
+    <section id="v-customer" hidden><div class="page">
+      <h1>Northgate Health Trust sees its own deliveries, usage and invoices, nothing else</h1>
+      <p class="lede">Customer users are scoped to their party in the token and again by row-level security in the database. Other projects, machines and rates are not visible, even through the API.</p>
+      <h2>Deliveries</h2>
+      <div class="scroll"><table class="stack-t"><thead><tr><th>Delivery</th><th>Load</th><th>Status</th><th>ETA</th><th>Gate / proof</th></tr></thead><tbody id="cu-del"></tbody></table></div>
+      <div class="grid2" style="margin-top:28px">
+        <div><h2>Equipment on your project this week</h2><div class="scroll"><table class="stack-t"><thead><tr><th>Equipment</th><th class="r">Working</th><th class="r">Idle</th></tr></thead><tbody id="cu-use"></tbody></table></div></div>
+        <div><h2>Invoices</h2><div class="scroll"><table class="stack-t"><thead><tr><th>Invoice</th><th>Period</th><th class="r">Amount</th><th>Status</th></tr></thead><tbody id="cu-inv"></tbody></table></div><p class="mute" style="font-size:13px">Each line opens the hours and delivery records behind it.</p></div>
+      </div>
+      <p class="note">Sample data.</p>
+    </div></section>
+  </main>
+</div>
+<script src="data.js"></script>
+<script src="j1939.js"></script>
+<script src="map.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

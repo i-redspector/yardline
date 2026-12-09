@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yardline technical proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE   work: a technical proposal read by an owner, an architect and a finance lead
+   IDEA    a contractor's method statement: numbered by section, exact quantities, drawings beside the text
+   PICTURE the system drawing: field devices on the left, one stream down the middle, the business services and stores on the right
+   COLOUR  white / #1a1a19 at night, black ink, concrete #d8d8d4 panels, safety yellow #ffe600 for the one thing to look at
+   TYPE    Hanken Grotesk 500-700 headings and text, IBM Plex Mono for identifiers
+   LAYOUT  one 760px reading column; drawings and tables break out to 1180px; section links across the top */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#ecebe6);--mute:light-dark(#5c5c57,#a19f97);--line:light-dark(#e3e2dd,#30302d);--line2:light-dark(#cfcec8,#45453f);--panel:light-dark(#f4f4f1,#232321);--concrete:light-dark(#d8d8d4,#2f2f2c);--yellow:#ffe600;--crit:light-dark(#c8261b,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(20px,4vw)}
+.col{max-width:760px}
+header.cover{padding:56px 0 32px;border-bottom:1px solid var(--line)}
+.mark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;margin-bottom:40px}
+.mark i{width:20px;height:20px;background:var(--yellow);border:2px solid var(--ink);border-radius:3px}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.025em;margin:0 0 20px;font-weight:600;text-wrap:balance;max-width:21ch}
+.ask{font-size:19px;line-height:1.5;max-width:64ch;margin:0 0 24px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:28px 0 8px}
+.facts div{background:var(--bg);padding:14px 16px}
+.facts b{display:block;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.facts span{color:var(--mute);font-size:14px}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:8px;text-decoration:none;font-weight:600}
+.links a.p{background:var(--ink);color:var(--bg)}
+nav.toc{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.toc a{flex:none;padding:12px 10px;font-size:14px;color:var(--mute);text-decoration:none;white-space:nowrap}
+nav.toc a:hover{color:var(--ink)}
+section{padding:52px 0 8px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(25px,2.8vw,32px);line-height:1.12;letter-spacing:-.02em;margin:0 0 6px;font-weight:600;max-width:30ch;text-wrap:balance}
+h2 small{display:block;font-size:15px;font-weight:500;color:var(--mute);letter-spacing:0;margin-bottom:6px}
+h3{font-size:19px;margin:32px 0 8px;font-weight:600;letter-spacing:-.01em}
+p{margin:0 0 14px}
+ul,ol{padding-left:22px;margin:0 0 14px}
+li{margin-bottom:5px}
+.lead{font-size:18px;color:var(--mute);margin-bottom:22px;max-width:66ch}
+.fig{margin:26px 0;overflow-x:auto}
+.fig svg{display:block;min-width:900px;width:100%;height:auto}
+.fig figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.scroll{overflow-x:auto;margin:18px 0 22px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.45}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13.5px;border-bottom:1px solid var(--ink);padding:8px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.t td{font-weight:600;border-top:1px solid var(--ink);border-bottom:0}
+.mono,code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.88em}
+code{background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:16px 0}
+pre code{background:none;padding:0}
+.box{background:var(--panel);border-radius:10px;padding:18px 20px;margin:20px 0}
+.box h4{margin:0 0 6px;font-size:16px}
+.hl{background:var(--yellow);color:#111110;padding:0 4px;border-radius:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.shots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin:24px 0}
+.shots figure{margin:0}
+.shots img{width:100%;height:auto;display:block;border:1px solid var(--line2);border-radius:8px}
+.shots figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.shots .wide{grid-column:1/-1}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;display:block;position:relative;padding:8px 0 8px 34px;border-bottom:1px solid var(--line);margin:0}
+.steps li::before{content:counter(s);font-weight:700;color:var(--mute);position:absolute;left:0;top:8px}
+.who{font-size:13px;font-weight:600;background:var(--concrete);border-radius:4px;padding:1px 6px;margin-right:6px;white-space:nowrap}
+.gantt{margin:22px 0;display:grid;gap:6px;font-size:14px}
+.gantt .row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;align-items:center}
+.gantt .track{position:relative;height:26px;background:var(--panel);border-radius:4px}
+.gantt .bar{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600;padding:4px 8px;white-space:nowrap;overflow:hidden}
+.gantt .bar.y{background:var(--yellow);color:#111110}
+.gantt .bar.c{background:var(--concrete);color:var(--ink)}
+.gantt .axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-left:212px}
+footer{padding:40px 0 64px;color:var(--mute);font-size:14px}
+@media(max-width:760px){.two,.shots{grid-template-columns:minmax(0,1fr)}.gantt .row{grid-template-columns:110px minmax(0,1fr)}.gantt .axis{margin-left:122px}table{font-size:13.5px}th,td{padding:6px 6px}}
+@media print{nav.toc{display:none}section{break-inside:auto;padding-top:28px}h2,h3{break-after:avoid}.fig,tr,.box,.shots figure,.gantt{break-inside:avoid}body{font-size:10pt}.links{display:none}.fig{overflow:visible}.fig svg{min-width:0}.scroll{overflow:visible}.facts{grid-template-columns:repeat(4,minmax(0,1fr))}header.cover{padding-top:8px}h1{font-size:34pt}.lead{font-size:11.5pt}.ask{font-size:12.5pt}}
+</style>
+</head>
+<body>
+<header class="cover"><div class="wrap">
+  <div class="mark"><i></i>Yardline</div>
+  <h1>A fleet and equipment platform that bills from the machine&rsquo;s own hours</h1>
+  <p class="ask">Yardline tracks owned, rented-in and rented-out construction equipment, turns CAN-bus and tracker data into an approved hours ledger, and rates rentals, chargebacks and supplier invoices from that ledger. It ships in three phases over about 64 weeks with a team of eight to nine, starting as one deployable service plus a separate ingestion edge.</p>
+  <div class="facts">
+    <div><b>Phase 1, 20 weeks</b><span>Tracking, assets, devices, engine hours, projects, dashboards</span></div>
+    <div><b>Phase 2, 24 weeks</b><span>Rental billing, logistics, maintenance, alerts, recovery plans</span></div>
+    <div><b>Phase 3, 20 weeks</b><span>Prediction, optimisation, more OEMs, sensors, video readiness</span></div>
+    <div><b>About 350 person-weeks</b><span>Estimate across all three phases, ±20%</span></div>
+  </div>
+  <div class="links"><a class="p" href="../prototype/index.html">Open the interactive prototype</a><a href="#repo">What is in the repository</a></div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="#decisions">Decisions</a><a href="#architecture">Architecture</a><a href="#stack">Stack</a><a href="#data">Data model</a><a href="#devices">Devices</a><a href="#telemetry">Telemetry</a><a href="#tracking">Tracking</a><a href="#billing">Billing</a><a href="#alerts">Alerts</a><a href="#plans">Recovery plans</a><a href="#workflows">Workflows</a><a href="#ui">UI</a><a href="#mobile">Mobile</a><a href="#security">Security</a><a href="#scaling">Scaling</a><a href="#roadmap">Roadmap</a><a href="#effort">Effort</a><a href="#risks">Risks</a><a href="#repo">Repository</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="decisions"><div class="col">
+  <h2>Seven decisions shape everything else</h2>
+  <ol>
+    <li><b>The hours ledger is the product&rsquo;s spine.</b> Engine hours become append-only daily entries with a productive/idle split, a quality flag and evidence links. Rental invoices, chargebacks, supplier reconciliation, utilisation reports and service intervals all read the same approved ledger. Corrections are new entries, never edits.</li>
+    <li><b>Buy trackers, build decoders.</b> Commercial CAN-capable trackers (Teltonika FMC650 class and equivalents) cover most of the fleet. We write and own the J1939/OBD-II decoding and per-model signal maps, because that is where billing accuracy comes from.</li>
+    <li><b>Traccar first, Go gateways later, same contract.</b> Traccar decodes 200+ tracker protocols on day one. Everything downstream consumes our own normalised message on NATS, so swapping Traccar for Go gateways at around 5,000 devices changes nothing above it.</li>
+    <li><b>One modular monolith for business logic.</b> FastAPI with strict module boundaries (assets, projects, rentals, invoicing, logistics, maintenance, alerts, plans). Go only where latency or throughput needs it: ingestion and stream processing.</li>
+    <li><b>One PostgreSQL with PostGIS and TimescaleDB.</b> Operational, geographic and telemetry data in one transactional store until measured load says otherwise. Amazon RDS cannot run TimescaleDB, so we use Timescale Cloud in the same AWS region (or self-managed on EC2), with ClickHouse added in phase 3 for long-range analytics.</li>
+    <li><b>Every alert carries a cost and a next step.</b> The rule engine stores the inputs behind each estimate, so a dispatcher sees &ldquo;crew standing at $412/h&rdquo; rather than &ldquo;engine fault&rdquo;.</li>
+    <li><b>Tenant isolation in the database, not only in code.</b> Row-level security on every tenant table, enforced for the application role, and a CI test that tries to read across tenants.</li>
+  </ol>
+</div></section>
+
+<section id="architecture">
+  <div class="col"><h2><small>Architecture</small>Devices feed one stream; Go handles the stream, Python handles the business</h2>
+  <p class="lead">The diagram is the phase 1 shape. Each box is a module or process, not a microservice. The boxes marked for scale are where we split when a measured limit is reached.</p></div>
+  <figure class="fig">
+  <svg viewBox="0 0 1280 560" role="img" aria-label="System architecture: field devices, ingestion, NATS stream, Go processors, FastAPI services, data stores and clients" font-family="Hanken Grotesk, system-ui, sans-serif">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+    <g fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#ah)" style="color:var(--mute)">
+      <path d="M210 93 H246"/><path d="M210 153 H246"/><path d="M210 213 C228 213 228 93 246 93"/><path d="M210 273 H246"/><path d="M210 333 H246"/>
+      <path d="M440 93 H476"/><path d="M440 153 H476"/><path d="M440 273 H476"/>
+      <path d="M536 93 H572"/><path d="M536 153 H572"/><path d="M536 213 H572"/><path d="M536 273 H572"/><path d="M536 333 H572"/>
+      <path d="M440 333 C 640 333 640 395 812 395" />
+      <path d="M776 213 H812"/><path d="M776 333 H812"/>
+      <path d="M676 360 V426"/><path d="M736 120 C 800 120 900 380 950 426"/>
+      <path d="M921 360 V426" /><path d="M990 360 C 1010 400 1040 420 1062 440"/>
+      <path d="M1026 93 H1062"/><path d="M1026 153 H1062"/><path d="M1026 213 H1062"/><path d="M1026 273 H1062"/><path d="M1026 333 H1062"/>
+      <path d="M958 426 C 1010 300 1020 120 1062 100" stroke-dasharray="5 4"/>
+    </g>
+    <text x="1004" y="330" font-size="12" fill="var(--mute)" transform="rotate(-62 1004 330)">WebSocket / SSE, positions every 5 s</text>
+    <g font-size="12" fill="var(--mute)" font-weight="600"><text x="10" y="44">Field</text><text x="250" y="44">Ingestion</text><text x="478" y="44">Stream</text><text x="576" y="44">Processors, Go</text><text x="816" y="44">Business services, Python</text><text x="1066" y="44">People and systems</text><text x="576" y="418">Data</text></g>
+    <g id="boxes" font-size="14" fill="var(--ink)">
+      <!-- field -->
+      <g><rect x="10" y="70" width="200" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="22" y="89" font-weight="600">GPS + CAN trackers</text><text x="22" y="106" font-size="12" fill="var(--mute)">Teltonika, Queclink, TCP/UDP</text></g>
+      <g><rect x="10" y="130" width="200" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="22" y="149" font-weight="600">OBD-II trackers</text><text x="22" y="166" font-size="12" fill="var(--mute)">pickups, vans, ISO 15765-4</text></g>
+      <g><rect x="10" y="190" width="200" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="22" y="209" font-weight="600">BLE tags</text><text x="22" y="226" font-size="12" fill="var(--mute)">attachments, tools, via gateways</text></g>
+      <g><rect x="10" y="250" width="200" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="22" y="269" font-weight="600">OEM telematics</text><text x="22" y="286" font-size="12" fill="var(--mute)">AEMP 2.0, ISO 15143-3 APIs</text></g>
+      <g><rect x="10" y="310" width="200" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="22" y="329" font-weight="600">Mobile apps</text><text x="22" y="346" font-size="12" fill="var(--mute)">inspections, POD, phone GPS</text></g>
+      <!-- ingestion -->
+      <g><rect x="250" y="70" width="190" height="46" rx="6" fill="var(--yellow)" stroke="#111110"/><text x="262" y="89" font-weight="600" fill="#111110">Traccar</text><text x="262" y="106" font-size="12" fill="#111110">protocol server, phase 1</text></g>
+      <g><rect x="250" y="130" width="190" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-dasharray="5 3"/><text x="262" y="149" font-weight="600">Go TCP/UDP/MQTT</text><text x="262" y="166" font-size="12" fill="var(--mute)">gateways, at ~5k devices</text></g>
+      <g><rect x="250" y="250" width="190" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="262" y="269" font-weight="600">OEM API pollers</text><text x="262" y="286" font-size="12" fill="var(--mute)">hours and faults backfill</text></g>
+      <g><rect x="250" y="310" width="190" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="262" y="329" font-weight="600">HTTPS API + sync</text><text x="262" y="346" font-size="12" fill="var(--mute)">REST, OpenAPI, idempotent</text></g>
+      <!-- stream -->
+      <rect x="480" y="60" width="56" height="300" rx="6" fill="var(--ink)"/>
+      <text x="514" y="210" fill="var(--bg)" font-weight="700" font-size="15" text-anchor="middle" transform="rotate(-90 508 210)">NATS JetStream</text>
+      <text x="480" y="378" font-size="12" fill="var(--mute)">Kafka or Redpanda at scale</text>
+      <!-- processors -->
+      <g><rect x="576" y="70" width="200" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="588" y="89" font-weight="600">Decode and normalise</text><text x="588" y="106" font-size="12" fill="var(--mute)">J1939, OBD-II, quality flags</text></g>
+      <g><rect x="576" y="130" width="200" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="588" y="149" font-weight="600">Engine state and trips</text><text x="588" y="166" font-size="12" fill="var(--mute)">working, idle, travel, off</text></g>
+      <g><rect x="576" y="190" width="200" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="588" y="209" font-weight="600">Geofences and ETA</text><text x="588" y="226" font-size="12" fill="var(--mute)">PostGIS, Valhalla truck routes</text></g>
+      <g><rect x="576" y="250" width="200" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="588" y="269" font-weight="600">Rule evaluator</text><text x="588" y="286" font-size="12" fill="var(--mute)">thresholds, durations, dedup</text></g>
+      <g><rect x="576" y="310" width="200" height="46" rx="6" fill="var(--yellow)" stroke="#111110"/><text x="588" y="329" font-weight="600" fill="#111110">Hours ledger writer</text><text x="588" y="346" font-size="12" fill="#111110">append-only, idempotent</text></g>
+      <!-- business -->
+      <g><rect x="816" y="60" width="210" height="300" rx="6" fill="var(--panel)" stroke="var(--ink)"/>
+        <text x="830" y="84" font-weight="700">FastAPI modular monolith</text>
+        <g font-size="13.5"><text x="830" y="112">Assets and devices</text><text x="830" y="136">Projects and assignments</text><text x="830" y="160">Rentals and rating</text><text x="830" y="184">Invoicing and exports</text><text x="830" y="208">Logistics and POD</text><text x="830" y="232">Maintenance</text><text x="830" y="256">Alerts and notifications</text><text x="830" y="280">Recovery plans</text><text x="830" y="304">Reports</text><text x="830" y="338" font-size="12" fill="var(--mute)">workers: rating, exports, notify</text></g></g>
+      <!-- clients -->
+      <g><rect x="1066" y="70" width="204" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="1078" y="89" font-weight="600">Web console</text><text x="1078" y="106" font-size="12" fill="var(--mute)">React, TypeScript, MapLibre</text></g>
+      <g><rect x="1066" y="130" width="204" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="1078" y="149" font-weight="600">Mobile apps</text><text x="1078" y="166" font-size="12" fill="var(--mute)">React Native, offline-first</text></g>
+      <g><rect x="1066" y="190" width="204" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="1078" y="209" font-weight="600">Customer portal</text><text x="1078" y="226" font-size="12" fill="var(--mute)">own deliveries, usage, invoices</text></g>
+      <g><rect x="1066" y="250" width="204" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="1078" y="269" font-weight="600">Notification providers</text><text x="1078" y="286" font-size="12" fill="var(--mute)">push, SMS, voice, email</text></g>
+      <g><rect x="1066" y="310" width="204" height="46" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="1078" y="329" font-weight="600">Accounting</text><text x="1078" y="346" font-size="12" fill="var(--mute)">Xero, QuickBooks, Sage, CSV</text></g>
+      <!-- data -->
+      <g><rect x="576" y="430" width="330" height="56" rx="6" fill="var(--concrete)" stroke="var(--ink)"/><text x="590" y="454" font-weight="600">PostgreSQL 16 + PostGIS + TimescaleDB</text><text x="590" y="473" font-size="12" fill="var(--mute)">records, geofences, telemetry hypertables, ledger</text></g>
+      <g><rect x="920" y="430" width="120" height="56" rx="6" fill="var(--concrete)" stroke="var(--ink)"/><text x="934" y="454" font-weight="600">Redis</text><text x="934" y="473" font-size="12" fill="var(--mute)">live positions</text></g>
+      <g><rect x="1054" y="430" width="216" height="56" rx="6" fill="var(--concrete)" stroke="var(--ink)"/><text x="1068" y="454" font-weight="600">S3</text><text x="1068" y="473" font-size="12" fill="var(--mute)">photos, signatures, raw archive</text></g>
+    </g>
+    <text x="10" y="530" font-size="12" fill="var(--mute)">Solid: phase 1. Dashed: added when measured load needs it. Yellow: the two parts that decide billing accuracy.</text>
+  </svg>
+  <figcaption>Phase 1 runs as five containers on ECS Fargate (Traccar, bridge, stream processors, API, workers) plus managed Postgres, Redis and a three-node NATS cluster.</figcaption>
+  </figure>
+  <div class="col">
+  <h3>How a reading travels</h3>
+  <ol class="steps">
+    <li>A tracker opens a TCP session to Traccar and sends a Codec 8E record with GPS, ignition, inputs and the CAN parameters configured for that model.</li>
+    <li>A small bridge subscribes to Traccar&rsquo;s event forwarding and publishes a normalised message to <code>tel.&lt;tenant&gt;.&lt;asset&gt;.raw</code>. The raw frame is archived to S3 in hourly batches.</li>
+    <li>The decoder applies the model&rsquo;s signal map (J1939 SPN scaling, OBD-II PID formulas), marks not-available and error values, rejects physically impossible ones, and publishes <code>tel.*.norm</code>.</li>
+    <li>Processors keep per-asset state in memory (rebuilt from the stream on restart): engine state intervals, trips, geofence enter/exit, rule windows. They write positions to Redis for the live map and batch inserts into TimescaleDB every second.</li>
+    <li>At the end of each site day (site time zone) the ledger writer turns engine-state intervals into one ledger entry per asset and day, with an idempotency key so a replay never doubles hours.</li>
+    <li>The API reads Postgres for records and history and pushes live positions over WebSocket to subscribed browsers and phones.</li>
+  </ol>
+  <h3>When we split, and into what</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Trigger, measured</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td>~5,000 connected trackers, or Traccar CPU above 60% at peak</td><td>Go gateways per protocol family behind an NLB; Traccar kept for long-tail protocols</td></tr>
+      <tr><td>Stream above ~50k msg/s, or retention needs beyond a week of replay</td><td>Move telemetry topics to Redpanda (Kafka API); keep NATS for commands and notifications</td></tr>
+      <tr><td>Telemetry writes above ~20k rows/s, or analytics queries slowing operational ones</td><td>Telemetry to its own Timescale service; analytics to ClickHouse fed from the stream</td></tr>
+      <tr><td>A module needs a different release cadence or scaling profile (usually notifications and reporting)</td><td>Extract that module behind its existing internal interface; gRPC between Go processors and the API where latency matters</td></tr>
+      <tr><td>More than ~40 services or regions</td><td>Kubernetes (EKS). Before that, ECS keeps operations small.</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section id="stack"><div class="col">
+  <h2><small>Stack</small>Boring where it can be, specific where it pays</h2></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Area</th><th>Choice</th><th>Why</th><th>Alternative</th></tr></thead>
+    <tbody>
+      <tr><td>Cloud</td><td>AWS, eu-west or us-east by customer base; Terraform; ECS Fargate</td><td>Managed containers without cluster operations; Terraform modules per environment</td><td>Azure Container Apps, GCP Cloud Run</td></tr>
+      <tr><td>Tracker protocols</td><td>Traccar 6, then Go gateways</td><td>200+ protocols on day one; Go for sustained TCP sessions and back-pressure</td><td>Rust gateways if memory per connection becomes the limit</td></tr>
+      <tr><td>MQTT devices</td><td>EMQX (or AWS IoT Core)</td><td>Per-device X.509, ACLs per topic, bridges to NATS</td><td>AWS IoT Core if the fleet is mostly MQTT</td></tr>
+      <tr><td>Stream</td><td>NATS JetStream, 3 nodes</td><td>Simple to operate, subject-based routing per tenant and asset, replay for rebuilds</td><td>Redpanda or MSK at scale</td></tr>
+      <tr><td>Stream processors</td><td>Go 1.22</td><td>Low latency, predictable memory, one binary per processor family</td><td>Rust</td></tr>
+      <tr><td>Business services</td><td>Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, Dramatiq workers</td><td>Fast to build rating, invoicing and reporting logic; OpenAPI generated from code</td><td>Django if the team prefers batteries included</td></tr>
+      <tr><td>Database</td><td>PostgreSQL 16 + PostGIS 3 + TimescaleDB 2 (Timescale Cloud)</td><td>One transactional store for records, geofences and telemetry; RDS does not offer TimescaleDB</td><td>Aurora PostgreSQL + separate Timescale service</td></tr>
+      <tr><td>Cache, live state</td><td>Redis 7 (ElastiCache)</td><td>Last position per asset, rate limits, WebSocket presence</td><td>Valkey</td></tr>
+      <tr><td>Files</td><td>S3 + CloudFront, signed URLs</td><td>Photos, signatures, documents, raw frame archive, offline map packs</td><td></td></tr>
+      <tr><td>Maps</td><td>MapLibre GL, OpenStreetMap vector tiles as PMTiles on S3</td><td>No per-view fees; the same tiles cut into offline packs per project area</td><td>MapTiler or Mapbox hosted tiles</td></tr>
+      <tr><td>Routing, ETA</td><td>Valhalla (self-hosted) with truck costing; traffic speeds from HERE or TomTom</td><td>Height, weight, axle-load and hazmat restrictions, map matching for route deviation</td><td>OSRM (no truck attributes), GraphHopper</td></tr>
+      <tr><td>Web</td><td>React 18, TypeScript, Vite, TanStack Query, Supercluster</td><td>Large hiring pool; clustering in the browser for tens of thousands of points</td><td></td></tr>
+      <tr><td>Mobile</td><td>React Native (Expo, bare workflow), op-sqlite, native modules for BLE and background location</td><td>One codebase and team shared with web TypeScript; native code only where the OS demands it</td><td>Kotlin + Swift if BLE scanning becomes the core use</td></tr>
+      <tr><td>Auth</td><td>Amazon Cognito (OIDC), SAML/OIDC federation for enterprise SSO</td><td>MFA, short-lived tokens, per-tenant identity providers</td><td>Auth0, Keycloak</td></tr>
+      <tr><td>Notifications</td><td>FCM/APNs, Twilio (SMS, voice), Amazon SES</td><td>Delivery receipts on every channel</td><td>AWS End User Messaging</td></tr>
+      <tr><td>Platform billing</td><td>Stripe Billing with metered usage</td><td>Invoices, dunning, payment status webhooks</td><td>Chargebee</td></tr>
+      <tr><td>Observability</td><td>OpenTelemetry, Grafana (Prometheus, Loki, Tempo)</td><td>One trace from tracker frame to WebSocket push</td><td>Datadog</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="data"><div class="col">
+  <h2><small>Data model</small>47 tables in seven groups, all keyed by tenant</h2>
+  <p>The full schema is in <code>db/schema.sql</code> and loads cleanly into PostgreSQL 16. <code>db/smoke_test.sql</code> shows the ledger rules rejecting edits, self-approval and hours that do not add up.</p></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Group</th><th>Tables</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Tenancy and access</td><td><code>tenant</code> <code>plan</code> <code>subscription</code> <code>usage_meter</code> <code>app_user</code> <code>role</code> <code>user_role</code> <code>party</code></td><td><code>user_role</code> carries an optional project or party scope: a site lead sees one project, a customer user sees one party</td></tr>
+      <tr><td>Assets and devices</td><td><code>asset_class</code> <code>asset</code> <code>device</code> <code>device_install</code> <code>operator_certification</code></td><td>Attachments point at their parent asset. Install periods cannot overlap for one device (exclusion constraint)</td></tr>
+      <tr><td>Projects and work</td><td><code>project</code> <code>site</code> <code>cost_code</code> <code>task</code> <code>assignment</code></td><td>Sites are PostGIS polygons. An asset cannot have two overlapping planned or active assignments</td></tr>
+      <tr><td>Telemetry</td><td><code>telemetry_raw</code> <code>asset_position</code> <code>can_reading</code> <code>engine_state</code> <code>fault_event</code></td><td>Timescale hypertables, 1-day chunks, compressed after 7 days. Raw frames keep decoder version for replay</td></tr>
+      <tr><td>Hours ledger</td><td><code>hours_ledger</code> <code>ledger_decision</code> view <code>ledger_effective</code></td><td>Append-only by trigger; approvals in a separate table; four-eyes rule for manual entries and adjustments</td></tr>
+      <tr><td>Commercial</td><td><code>rate_card</code> <code>rental_contract</code> <code>rental_event</code> <code>invoice</code> <code>invoice_line</code> <code>invoice_line_evidence</code> <code>reconciliation_finding</code></td><td>Every rated line links to the ledger entries it came from</td></tr>
+      <tr><td>Operations</td><td><code>delivery</code> <code>delivery_item</code> <code>proof_of_delivery</code> <code>service_plan</code> <code>work_order</code> <code>inspection</code> <code>alert_rule</code> <code>escalation_policy</code> <code>alert</code> <code>alert_activity</code> <code>notification</code> <code>incident</code> <code>plan_option</code> <code>plan_decision</code> <code>audit_log</code></td><td>Records created offline carry a <code>client_mutation_id</code>, unique, so retries are harmless</td></tr>
+    </tbody></table></div>
+  <div class="col">
+  <h3>The ledger in one query</h3>
+  <pre><code>-- what the rating engine reads: approved base entries plus approved corrections
+select day, engine_hours, productive_hours, idle_hours, entry_ids
+from ledger_effective
+where asset_id = :asset and day between :on_rent and :off_rent;</code></pre>
+  <p>Entries are written once. A correction is a new row with <code>source = 'adjustment'</code>, signed deltas and a reason, pointing at the entry it corrects. <code>UPDATE</code> and <code>DELETE</code> raise an error for every role. A telematics entry with a clean quality flag is approved by the system; a gap, a manual entry or an adjustment waits for someone other than its author.</p>
+  </div>
+</section>
+
+<section id="devices"><div class="col">
+  <h2><small>Device integration</small>Pick the device by what the machine can tell you, then read the bus without touching it</h2></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Equipment</th><th>Device</th><th>Data</th><th>Power</th><th class="n">Hardware, about</th></tr></thead>
+    <tbody>
+      <tr><td>Excavators, dozers, loaders, cranes, trucks with J1939</td><td>Teltonika FMC650 class (two CAN interfaces) or an equivalent Queclink CAN tracker</td><td>Position, ignition, J1939 PGNs, DM1 faults, digital inputs (PTO, seatbelt), 1-Wire operator ID</td><td>Constant 12/24 V, internal backup battery</td><td class="n">$120–180</td></tr>
+      <tr><td>Pickups, vans, cars</td><td>OBD-II tracker (Teltonika FMM00A class)</td><td>Position, ignition, J1979 PIDs, DTCs, VIN</td><td>OBD port</td><td class="n">$45–70</td></tr>
+      <tr><td>Generators, pumps, light towers</td><td>Teltonika FMB140 with a CAN adapter, or analog inputs; battery tracker for towers without an ECU</td><td>Run hours, fuel, load %, battery voltage, tamper</td><td>Constant or 3-year battery</td><td class="n">$40–110</td></tr>
+      <tr><td>Trailers, containers, unpowered</td><td>Battery GPS tracker (Teltonika TAT140 class)</td><td>1 to 4 positions a day, movement wake-up</td><td>Battery, 3 to 5 years</td><td class="n">$60–90</td></tr>
+      <tr><td>Attachments and tools</td><td>BLE tags (Teltonika EYE class)</td><td>Presence near a machine tracker, phone or yard gateway</td><td>Coin cell, 3 to 5 years</td><td class="n">$15–30</td></tr>
+      <tr><td>Machines with OEM telematics</td><td>No hardware: AEMP 2.0 / ISO 15143-3 API</td><td>Hours, fuel used, location, faults, usually 15 min to hours late</td><td></td><td class="n">$0</td></tr>
+    </tbody></table></div>
+  <div class="col">
+  <h3>J1939: the parameters that drive billing and alerts</h3>
+  <p>29-bit identifiers, 250 or 500 kbit/s detected at install. PGN = DP, PF and, for PDU2 (PF&nbsp;&ge;&nbsp;240), PS. Values in the reserved top of each range are flags, not numbers: <code>0xFF</code> / <code>0xFFxx</code> not available, <code>0xFE</code> / <code>0xFExx</code> error. Multi-packet messages (DM1 with several faults) arrive by TP.BAM and are reassembled per source address.</p>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th class="n">PGN</th><th>Message</th><th>SPN and scaling</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td class="n">61444</td><td>EEC1</td><td>190 engine speed, bytes 4&ndash;5, 0.125 rpm/bit; 513 actual torque, byte 3, 1%, &minus;125</td><td>Working vs idle, overspeed</td></tr>
+      <tr><td class="n">65253</td><td>HOURS</td><td>247 engine total hours, bytes 1&ndash;4, 0.05 h/bit</td><td>Ledger, service intervals, cross-check of computed hours</td></tr>
+      <tr><td class="n">65262</td><td>ET1</td><td>110 coolant temperature, byte 1, 1 &deg;C, &minus;40</td><td>Overheating alert</td></tr>
+      <tr><td class="n">65266</td><td>LFE1</td><td>183 fuel rate, bytes 1&ndash;2, 0.05 L/h per bit</td><td>Idle fuel cost, fuel per hour</td></tr>
+      <tr><td class="n">65276</td><td>DD1</td><td>96 fuel level, byte 2, 0.4 %/bit</td><td>Low fuel, stationary fuel loss</td></tr>
+      <tr><td class="n">65265</td><td>CCVS1</td><td>84 wheel-based speed, bytes 2&ndash;3, 1/256 km/h</td><td>Travel state, speeding</td></tr>
+      <tr><td class="n">65217</td><td>VDHR</td><td>917 total distance, bytes 1&ndash;4, 5 m/bit</td><td>Distance, road-use reporting</td></tr>
+      <tr><td class="n">65226</td><td>DM1</td><td>Lamp status (MIL, red stop, amber, protect) + DTCs: SPN 19 bits, FMI 5 bits, occurrence count 7 bits</td><td>Fault alerts, work orders</td></tr>
+    </tbody></table></div>
+  <div class="col">
+  <p>Manufacturer-specific PGNs (proprietary B range 65280&ndash;65535) are captured raw during installation and mapped per make and model when a customer needs them, for example hydraulic pump pressure on a given excavator line, which is the best &ldquo;working&rdquo; signal there is.</p>
+  <h3>OBD-II</h3>
+  <p>ISO 15765-4 CAN (11-bit and 29-bit, 250/500 kbit/s) with ISO-TP for multi-frame responses; ISO 9141-2, ISO 14230 KWP2000 and J1850 handled by the tracker firmware for older vehicles. We discover supported PIDs from the 0x00/0x20/0x40 bitmaps, read VIN with mode 09 PID 02 and DTCs with mode 03. Decoded: engine load (04), coolant (05), RPM (0C, (256A+B)/4), speed (0D), runtime (1F), fuel level (2F), control module voltage (42), fuel rate (5E). Polling is one request per PID every 10&ndash;30 s while the engine runs, nothing when it is off.</p>
+  <div class="box"><h4>Installation rules that protect the machine</h4>
+  <ul style="margin:0"><li>Listen-only mode on every CAN interface. The tracker never transmits on a J1939 bus; OBD-II requests only on light vehicles.</li>
+  <li>Contactless CAN readers where the warranty or the OEM requires no splice.</li>
+  <li>Never add termination to a live bus. The installer app measures about 60&nbsp;&Omega; between CAN-H and CAN-L with the key off before connecting.</li>
+  <li>Fused supply on constant power, ignition sensed from a switched source, sleep mode below 12.2/24.4 V to protect starting batteries.</li>
+  <li>Photos of the tap point and wiring stored with the install record, so the next technician knows what was done.</li></ul></div>
+  <p>The decoder in <code>reference/j1939</code> (Go, 13 tests) implements identifier parsing, the PGNs above, the not-available rules, DM1 decoding and BAM reassembly. The prototype&rsquo;s Devices screen runs a port of it in the browser.</p>
+  </div>
+</section>
+
+<section id="telemetry"><div class="col">
+  <h2><small>Telemetry processing</small>Productive and idle hours come from rules per equipment class, stored with their version</h2>
+  <p>Every interval of engine-on time gets one state. The rule set is versioned; the ledger entry records which version produced it, so a rule change never rewrites history.</p></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Class</th><th>Working when</th><th>Idle when</th><th>Minimum span</th></tr></thead>
+    <tbody>
+      <tr><td>Excavator, dozer, loader</td><td>Engine on and (torque &gt; 25% or hydraulic pressure signal above threshold, or speed &gt; 2 km/h)</td><td>Engine on, torque &lt; 10%, no travel</td><td>3 min (shorter gaps merge into the surrounding state)</td></tr>
+      <tr><td>Mobile crane</td><td>Engine on and (load moment active or slewing input or travel)</td><td>Engine on, none of these</td><td>5 min</td></tr>
+      <tr><td>Truck, pickup</td><td>Moving &gt; 5 km/h, or PTO input on</td><td>Engine on, stationary, PTO off</td><td>5 min</td></tr>
+      <tr><td>Generator, pump</td><td>Running and load &gt; 10% (or flow input)</td><td>Running, load &le; 10%</td><td>10 min</td></tr>
+      <tr><td>No CAN data</td><td>Ignition on and movement from the accelerometer</td><td>Ignition on, no movement</td><td>Quality flag <code>suspect</code>, needs approval</td></tr>
+    </tbody></table></div>
+  <div class="col">
+  <h3>Quality flags, raw values kept</h3>
+  <ul>
+    <li>Raw frames are stored as received with device and server timestamps. Decoded values keep the raw integer next to the scaled one.</li>
+    <li>Rejected, not deleted: coolant outside &minus;40 to 150 &deg;C, fuel level jumps of more than 20% in a minute without a refuel event, engine hours going backwards, positions implying more than 160 km/h between fixes, fixes with HDOP above 5 or fewer than 5 satellites.</li>
+    <li>Gaps of more than 10 minutes in an engine-on interval mark that day&rsquo;s ledger entry <code>gap</code>, which sends it for approval instead of straight to billing.</li>
+    <li>The ECU&rsquo;s own engine-hours counter (SPN 247) is compared daily with computed hours; a drift above 3% raises a device-health alert.</li>
+  </ul></div>
+</section>
+
+<section id="tracking"><div class="col">
+  <h2><small>Live tracking and mapping</small>Five-second positions while moving, under two seconds from tracker to screen</h2>
+  <p>Trackers send every 5 s or 50 m or 10&deg; of heading change while moving, every 60 s while the engine runs stationary, and a heartbeat every 15 minutes when parked (battery devices: 1&ndash;4 a day plus wake on movement). Reporting every 5 s around the clock would cost about 15 times the cellular data for no benefit.</p></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Step</th><th class="n">Budget, p95</th></tr></thead>
+    <tbody><tr><td>Tracker to gateway over LTE-M / LTE Cat 1</td><td class="n">600 ms</td></tr><tr><td>Decode, normalise, publish</td><td class="n">50 ms</td></tr><tr><td>Processors: state, geofence, rules; Redis write</td><td class="n">150 ms</td></tr><tr><td>Fan-out to WebSocket subscribers</td><td class="n">200 ms</td></tr><tr><td>Browser render and interpolation</td><td class="n">100 ms</td></tr><tr class="t"><td>Tracker to screen</td><td class="n">1.1 s</td></tr></tbody></table></div>
+  <div class="col">
+  <ul>
+    <li><b>Map:</b> MapLibre with OpenStreetMap vector tiles. Clustering in the browser with Supercluster; idle share shown on each cluster ring. Filters by project, class, status and ownership run on the client against the live set.</li>
+    <li><b>Geofences:</b> site polygons in PostGIS; enter/exit computed in the processor against an in-memory R-tree, with 30 s dwell to ignore GPS jitter at the boundary. Arrivals and departures become events used by logistics and the ledger (site attribution).</li>
+    <li><b>Playback:</b> positions from the hypertable, simplified with Douglas&ndash;Peucker at the current zoom, map-matched for vehicles.</li>
+    <li><b>ETA and route deviation:</b> Valhalla truck costing with each vehicle&rsquo;s height, weight and axle load, so a lowboy carrying a 4.4 m excavator is never routed under a 4.1 m bridge. Live traffic speeds from a commercial feed; historic dwell at each site (gate waits, unloading) added from our own data. Deviation is raised when the matched route leaves the planned corridor by more than 150 m for 2 minutes.</li>
+    <li><b>Offline maps:</b> each project gets a PMTiles extract of its area (zoom 10&ndash;17, typically 20&ndash;60 MB) that the mobile app downloads on Wi-Fi.</li>
+    <li><b>Tenant-scoped streams:</b> a WebSocket subscription is authorised against the token&rsquo;s tenant and scopes; the server filters before sending. SSE is the fallback where proxies break WebSockets.</li>
+  </ul></div>
+</section>
+
+<section id="billing"><div class="col">
+  <h2><small>Billing calculations</small>Every invoice line is computed from the approved ledger and links back to it</h2>
+  <p class="lead">The worked examples below come from the reference engine in <code>reference/billing</code> (Python, 17 tests). The numbers are produced by code, not typed.</p>
+  <h3>Rent: cheapest mix of rate periods</h3>
+  <p>Days on rent minus supplier-breakdown days are priced with the cheapest combination of four-week (28 days), week (7) and day rates. Each block carries an hours allowance: 8 per day, 40 per week, 160 per four weeks. Metered hours above the allowance are overtime at a share of the pro-rata hourly rate of the rent actually charged.</p>
+  <pre><code>rent(d)       = min( rent(d-1) + day,  rent(d-7) + week,  rent(d-28) + four_week ),  rent(0) = 0
+allowance     = 8&middot;days + 40&middot;weeks + 160&middot;four_weeks          (blocks chosen above)
+overtime_h    = max(0, metered_hours &minus; allowance)
+overtime_rate = rent / allowance &times; overtime_factor              (0.5 on most contracts)
+standby_day   = day_rate &times; standby_factor                      (customer hold, if the contract allows)</code></pre>
+  <h3>Worked example 1: rented-in excavator, supplier invoice check</h3>
+  <p>EX-214, 30 t excavator from Ridgeway Plant Hire. $1,150 day, $3,450 week, $9,800 four weeks, damage waiver 12% of rent, transport $770. On rent Mon 2 Nov, called off Fri 13 Nov, supplier breakdown Tue 10 Nov. The tracker missed 2 hours on 12 Nov; the site lead&rsquo;s hour-meter photo was entered as an adjustment and approved by the fleet manager.</p>
+  </div>
+  <div class="two">
+    <div class="scroll"><table>
+      <thead><tr><th>Expected, from ledger</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Rent: 12 days &minus; 1 breakdown = 11 billable; 2 weeks cheaper than 1 week + 4 days ($8,050)</td><td class="n">2 wk</td><td class="n">3,450.00</td><td class="n">6,900.00</td></tr>
+        <tr><td>Overtime: 87.5 h metered &minus; 80 h allowance</td><td class="n">7.5 h</td><td class="n">43.13</td><td class="n">323.48</td></tr>
+        <tr><td>Damage waiver, 12% of $6,900</td><td class="n">1</td><td class="n"></td><td class="n">828.00</td></tr>
+        <tr><td>Delivery and collection</td><td class="n">1</td><td class="n"></td><td class="n">770.00</td></tr>
+        <tr class="t"><td>Expected total</td><td></td><td></td><td class="n">8,821.48</td></tr>
+      </tbody></table></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Billed by supplier</th><th class="n">Amount</th><th class="n">Over</th></tr></thead>
+      <tbody>
+        <tr><td>Rent to 16 Nov, 2 weeks + 1 day</td><td class="n">8,050.00</td><td class="n">1,150.00</td></tr>
+        <tr><td>Overtime 26 h &times; 43.13</td><td class="n">1,121.38</td><td class="n">797.90</td></tr>
+        <tr><td>Damage waiver on $8,050</td><td class="n">966.00</td><td class="n">138.00</td></tr>
+        <tr><td>Delivery and collection</td><td class="n">770.00</td><td class="n">0.00</td></tr>
+        <tr class="t"><td>Billed / disputed</td><td class="n">10,907.38</td><td class="n"><span class="hl">2,085.90</span></td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="col">
+  <p>Overtime rate: $6,900 / 80 h &times; 0.5 = $43.125, rounded to $43.13. Hours on the breakdown day (0.6 h of diagnostic running) are excluded from overtime. The dispute letter lists each finding with the ledger entries, the hour-meter photo and the call-off reference attached.</p>
+  <h3>Worked example 2: hourly hire with a daily minimum</h3>
+  <p>C-07, 50 t mobile crane from Summit Lifting at $185/h, 4 h daily minimum, idle billed at 50%, 1.5&times; above 8 h a day.</p></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Day</th><th class="n">Engine</th><th class="n">Productive</th><th class="n">Idle</th><th>Rule applied</th></tr></thead>
+    <tbody><tr><td>Mon 16 Nov</td><td class="n">3.1 h</td><td class="n">2.4 h</td><td class="n">0.7 h</td><td>Below minimum: 0.9 h top-up at $185</td></tr><tr><td>Tue 17 Nov</td><td class="n">9.5 h</td><td class="n">6.8 h</td><td class="n">2.7 h</td><td>1.5 h above 8 h: premium $92.50/h</td></tr><tr><td>Wed 18 Nov</td><td class="n">0 h</td><td class="n">0</td><td class="n">0</td><td>Did not run: no minimum charged</td></tr></tbody></table></div>
+  <div class="scroll"><table>
+    <tbody><tr><td>Productive 9.2 h &times; $185.00</td><td class="n">1,702.00</td></tr><tr><td>Idle 3.4 h &times; $92.50</td><td class="n">314.50</td></tr><tr><td>Minimum top-up 0.9 h &times; $185.00</td><td class="n">166.50</td></tr><tr><td>Overtime premium 1.5 h &times; $92.50</td><td class="n">138.75</td></tr><tr><td>Delivery and collection</td><td class="n">600.00</td></tr><tr class="t"><td>Total</td><td class="n">2,921.75</td></tr></tbody></table></div>
+  <div class="col">
+  <h3>Worked example 3: internal chargeback for an owned loader</h3>
+  <p>L-31 is charged to projects at $38/h ownership (depreciation, finance, insurance spread over 1,600 planned hours a year) on every engine hour, plus $41/h operating on productive hours and $17/h on idle hours.</p></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Project and cost code</th><th class="n">Engine</th><th class="n">Productive</th><th class="n">Idle</th><th class="n">Charge</th></tr></thead>
+    <tbody><tr><td>Riverside Interchange, 02-220 Backfill (16&ndash;17 Nov)</td><td class="n">15.7 h</td><td class="n">11.9 h</td><td class="n">3.8 h</td><td class="n">1,149.10</td></tr><tr><td>Harbor Road Culvert, 03-110 Culvert base (18 Nov)</td><td class="n">6.4 h</td><td class="n">5.5 h</td><td class="n">0.9 h</td><td class="n">484.00</td></tr><tr class="t"><td>Total</td><td class="n">22.1 h</td><td></td><td></td><td class="n">1,633.10</td></tr></tbody></table></div>
+  <div class="col">
+  <h3>Rented-out equipment and contract limits</h3>
+  <p>The same engine rates rentals we hire out, with customer rate cards, extensions (a <code>rental_event</code> that moves the planned off-hire date and re-rates from the change), standby periods and return schedules. Hours caps and amount caps on a contract feed the commercial alerts at 80%, 90% and 100%. Rate cards are versioned by validity date, so an extension that crosses a price change rates each part at the right price.</p>
+  <h3>Platform subscription</h3>
+  <p>Tenants pay a monthly base that includes a number of tracked assets, plus a per-asset charge above it, metered daily from <code>usage_meter</code> and averaged over the month so adding machines mid-month is pro-rated. Prices are placeholders for the client to set.</p></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Plan</th><th class="n">Base / month</th><th class="n">Included assets</th><th class="n">Each extra asset</th><th>Limits</th></tr></thead>
+    <tbody><tr><td>Starter</td><td class="n">$290</td><td class="n">25</td><td class="n">$9</td><td>5 users, 13 months history, email and push</td></tr><tr><td>Fleet</td><td class="n">$990</td><td class="n">150</td><td class="n">$6</td><td>Unlimited users, rentals and billing, SMS 2,000/month, API</td></tr><tr><td>Enterprise</td><td>Quoted</td><td></td><td></td><td>SSO, custom retention, dedicated database option</td></tr></tbody></table></div>
+  <div class="col"><p>Example: a Fleet tenant averaging 212 tracked assets and 3,240 SMS in a month pays $990 + 62 &times; $6 + 1,240 &times; $0.02 = <b>$1,386.80</b>. Stripe handles invoices, card and bank payments, retries and disputes; failed payments raise a commercial alert to the tenant&rsquo;s admin and suspend nothing for 14 days.</p>
+  <h3>Accounting exports</h3>
+  <p>Approved invoices, supplier bills and chargeback journals export to Xero, QuickBooks Online and Sage Intacct through their APIs, and to CSV for anything else. Each export maps cost codes to the ledger&rsquo;s tracking categories or dimensions, is idempotent by invoice number, and stores the external id so a re-export updates instead of duplicating.</p></div>
+</section>
+
+<section id="alerts"><div class="col">
+  <h2><small>Alerts</small>Each alert says what happened, what it is likely to cost, and what to do next</h2>
+  <p>Every alert has an explanation in plain words, an estimated cost with the inputs behind it (stored in <code>alert.cost_basis</code>), and a recommended action that links to the screen where it is done. The table shows the default rules a new tenant gets; all thresholds are editable.</p></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Area</th><th>Alert</th><th>Trigger, default</th><th>Severity</th><th>Cost estimate from</th></tr></thead>
+    <tbody>
+      <tr><td>Health</td><td>Active engine fault, warning lamps</td><td>DM1 with red stop lamp; amber lamp for &gt; 30 min</td><td>Critical / High</td><td>Crew standing cost &times; time to replacement; rental day if supplier breakdown</td></tr>
+      <tr><td>Health</td><td>Overheating, low oil pressure, abnormal coolant</td><td>SPN 110 &gt; 103 &deg;C for 60 s; SPN 100 below 70 kPa above 1,200 rpm</td><td>Critical</td><td>Typical repair cost by class if run to failure</td></tr>
+      <tr><td>Health</td><td>Low battery, fuel or DEF</td><td>Battery &lt; 11.8/23.6 V engine off; fuel &lt; 15%; DEF &lt; 10%</td><td>High</td><td>Lost hours if it stops before refuel</td></tr>
+      <tr><td>Health</td><td>Service due or overdue; failed inspection; defect</td><td>Hours or days to the service plan; inspection item failed</td><td>Info / High</td><td>Warranty exposure, downtime</td></tr>
+      <tr><td>Safety</td><td>Harsh braking, impact, rollover, speeding, seatbelt</td><td>Accelerometer thresholds per class; speed over road limit + 10%; seatbelt input open while moving</td><td>High / Critical for rollover</td><td></td></tr>
+      <tr><td>Safety</td><td>Expiring operator or equipment certification</td><td>30, 14 and 3 days before expiry; operation after expiry</td><td>Info / High</td><td></td></tr>
+      <tr><td>Security</td><td>Unauthorised movement, out-of-hours use, geofence exit</td><td>Movement without a transfer, delivery or service order; ignition outside site hours</td><td>Critical</td><td>Replacement value</td></tr>
+      <tr><td>Security</td><td>Stationary fuel loss</td><td>Fuel level drop &gt; 8% in 10 min, engine off, not moving</td><td>Critical</td><td>Litres &times; fuel price</td></tr>
+      <tr><td>Security</td><td>Tracker power cut, jamming, SIM removal, tamper</td><td>External power 0 V with ignition off; GNSS jamming flag; SIM change; enclosure switch</td><td>High / Critical</td><td></td></tr>
+      <tr><td>Security</td><td>Operation without an assigned operator</td><td>Ignition on with no valid operator ID within 2 min</td><td>High</td><td></td></tr>
+      <tr><td>Operations</td><td>Late or missing arrival, predicted delay</td><td>ETA later than window by 15 min; no arrival 30 min after window</td><td>High</td><td>Crew waiting cost</td></tr>
+      <tr><td>Operations</td><td>Excessive idling</td><td>Idle &gt; 20 min (class-specific)</td><td>High</td><td>Fuel rate &times; price + wear per idle hour</td></tr>
+      <tr><td>Operations</td><td>Concrete discharge deadline</td><td>ETA leaves less than 10 min before batch time + allowed minutes</td><td>High</td><td>Load value + crew wait</td></tr>
+      <tr><td>Operations</td><td>Weather lifting restriction</td><td>Forecast gusts above the lift plan limit during planned lifts</td><td>High</td><td>Crane and crew hours lost</td></tr>
+      <tr><td>Operations</td><td>Missing attachment or companion equipment; route deviation; restricted road or low bridge on route</td><td>BLE tag not seen with parent for 2 h; corridor breach; route intersects a restriction for the vehicle&rsquo;s profile</td><td>High</td><td></td></tr>
+      <tr><td>Delivery</td><td>Dispatched, revised ETA, arrived, proof of delivery, rejection, quantity discrepancy</td><td>Status changes; ETA change &gt; 10 min; delivered quantity differs from ordered</td><td>Info / High</td><td>Value of rejected quantity</td></tr>
+      <tr><td>Commercial</td><td>Approaching rental cap, overdue return, idle rented machine, unauthorised rental use</td><td>80/90/100% of hours or amount cap; planned off-hire passed; 2 working days without ignition; hours outside contract hours</td><td>High</td><td>Rent accruing per day; projected overtime</td></tr>
+      <tr><td>Commercial</td><td>Invoice discrepancy, subscription limit, payment failure, dispute</td><td>Reconciliation finding above $25; 95% of plan assets; Stripe payment failed</td><td>High</td><td>The discrepancy itself</td></tr>
+      <tr><td>Device health</td><td>Offline tracker, low backup battery, no GNSS, no CAN data, data allowance, failed firmware, stale telemetry</td><td>No message for 3&times; the device profile&rsquo;s expected interval; backup &lt; 30%; CAN silent 2 h with ignition on; 90% of data plan</td><td>High / Info</td><td>Hours that would be estimated instead of measured</td></tr>
+    </tbody></table></div>
+  <div class="col">
+  <h3>Severity decides behaviour</h3>
+  <ul><li><b>Critical:</b> push, SMS and (after 5 minutes) a phone call; must be acknowledged; escalates through the policy steps, for example site lead at 0, fleet manager at 10 min, operations director with a call at 20 min. Quiet hours do not apply.</li>
+  <li><b>High:</b> push to the assignee and role; reminder every 30 minutes until acknowledged; respects quiet hours, then goes to the on-call person.</li>
+  <li><b>Info:</b> in the feed and in the daily summary at the tenant&rsquo;s chosen time, in each user&rsquo;s language and time zone.</li></ul>
+  <h3>Rules without code</h3>
+  <p>A rule is a sentence built from dropdowns: event, threshold, duration, schedule, scope (classes, projects, sites, ownership), severity, recipients by role, escalation policy. Behind it is a JSON condition evaluated by the Go rule processor on sliding windows per asset. The editor shows how many times the rule would have fired in the last 30 days before it is saved.</p>
+  <h3>Noise control</h3>
+  <ul><li><b>Deduplication:</b> one open alert per rule, asset and condition instance (unique index on <code>dedup_key</code>); repeats increment a counter.</li>
+  <li><b>Grouping:</b> events for one asset within 2 minutes join the same alert (a fault, a lamp and a shutdown are one incident).</li>
+  <li><b>Cooldown</b> after resolution; <b>maintenance suppression</b> while a work order is open; <b>snooze</b> with a limit per severity.</li>
+  <li>Acknowledge, assign, comment, resolve: every action is an <code>alert_activity</code> row, append-only.</li></ul>
+  <h3>Delivering within 60 seconds at p95</h3>
+  <p>Rule evaluation finishes within 2 s of the triggering message. The notifier sends each (alert, step, user, channel) once, keyed by an idempotency key, retries with backoff for 45 s, and falls back to the next channel (push &rarr; SMS &rarr; voice) when no delivery receipt arrives within 20 s. Failures after retries land in a dead-letter stream that pages the on-call engineer. We measure end-to-end time from the triggering frame&rsquo;s timestamp to the provider&rsquo;s delivery receipt and publish the p95 per tenant on the alerts screen. Offline trackers are found by a scheduler that compares each device&rsquo;s last message with its profile&rsquo;s expected interval.</p></div>
+</section>
+
+<section id="plans"><div class="col">
+  <h2><small>Alternative-plan engine</small>When a machine stops a task, rank the ways to get the task moving and show what each costs</h2>
+  <p>An incident opens when an alert threatens a task: a critical fault, a theft, a late delivery, a weather restriction. The engine generates candidates, prices them, scores them, and records the decision.</p>
+  <h3>Candidates</h3>
+  <ul><li><b>Substitute owned machines</b> of the same or a compatible class, ranked by distance, transport availability (lowboy and driver), ETA by truck route, maintenance status and the cost of pulling them from their current task.</li>
+  <li><b>Rentals</b> from suppliers with stock: rate card, delivery time, distance. Includes a swap from the original supplier when the contract has a breakdown clause.</li>
+  <li><b>Repair</b> on site, with a probability of finishing in time from past repairs of that fault on that class.</li>
+  <li><b>Rescheduling</b> the crew to another ready task, <b>operator reassignment</b>, <b>delivery transfers</b> and <b>truck-compatible re-routes</b>.</li></ul>
+  <h3>Scoring</h3>
+  <pre><code>total_cost  = rent + transport + crew_rate &times; crew_idle_hours + P(slip) &times; liquidated_damages_per_day
+time_score  = 1 &minus; (resume &minus; fastest) / (slowest &minus; fastest)
+cost_score  = 1 &minus; (total_cost &minus; cheapest) / (dearest &minus; cheapest)
+score       = 100 &times; (w_t&middot;time + w_c&middot;cost + w_r&middot;certainty + w_f&middot;fit) / (w_t + w_c + w_r + w_f)</code></pre>
+  <p>Default weights 3 / 3 / 2 / 2, adjustable per tenant and per incident. The prototype&rsquo;s Recovery plan screen shows the EX-209 case:</p></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Option</th><th>Crew working again</th><th class="n">Rent + transport</th><th class="n">Idle crew</th><th class="n">Penalty exposure</th><th class="n">Total</th><th class="n">Score</th></tr></thead>
+    <tbody>
+      <tr><td><b>Move owned EX-131 from Harbor Rd</b></td><td>13:03</td><td class="n">$420</td><td class="n">$989</td><td class="n">$0</td><td class="n">$1,409</td><td class="n"><b>82</b></td></tr>
+      <tr><td>Supplier swap under breakdown clause</td><td>14:40</td><td class="n">$0</td><td class="n">$1,648</td><td class="n">$0</td><td class="n">$1,648</td><td class="n">61</td></tr>
+      <tr><td>Reschedule crew to backfill, trench tomorrow</td><td>11:18 (other task)</td><td class="n">$0</td><td class="n">$124</td><td class="n">$2,250</td><td class="n">$2,374</td><td class="n">59</td></tr>
+      <tr><td>Rent a 25 t excavator from another supplier</td><td>13:10</td><td class="n">$1,530</td><td class="n">$1,030</td><td class="n">$0</td><td class="n">$2,560</td><td class="n">52</td></tr>
+      <tr><td>Repair on site</td><td>12:48 to 15:38</td><td class="n">$0</td><td class="n">$1,442</td><td class="n">$1,350</td><td class="n">$2,792</td><td class="n">33</td></tr>
+    </tbody></table></div>
+  <div class="col"><p>Choosing an option creates the follow-on records (transfer order, transport job, rental request, notifications to the affected foremen) and stores the decision with its weights. When the crew actually restarts, the real time is written back. That history of predicted against actual is the training set for phase 3, where gradient-boosted models predict failure risk from fault and usage patterns, delay risk for deliveries, and overrun risk on rental budgets.</p></div>
+</section>
+
+<section id="workflows"><div class="col">
+  <h2><small>Workflows</small>Five flows cover most of a working day</h2>
+  <h3>Breakdown to recovery</h3>
+  <ol class="steps">
+    <li><span class="who">Machine</span>DM1 with red stop lamp, coolant 108 &deg;C. Rule fires, alert A-9031 created with cost and action.</li>
+    <li><span class="who">Site lead</span>Gets push and SMS in 9 s; acknowledges; escalation stops.</li>
+    <li><span class="who">Site lead</span>Logs the breakdown against RC-5547 from the alert; rent stops accruing from that moment.</li>
+    <li><span class="who">Fleet manager</span>Opens recovery options, picks &ldquo;move EX-131&rdquo;; transfer and transport jobs created; Harbor Rd foreman notified.</li>
+    <li><span class="who">Driver</span>Gets the lowboy job with a truck route that avoids the 4.1 m bridge.</li>
+    <li><span class="who">System</span>EX-131 arrives in the Riverside geofence; its hours now attribute to P-RIV / 02-315.</li>
+  </ol>
+  <h3>Rented-in equipment, order to paid invoice</h3>
+  <ol class="steps">
+    <li><span class="who">Project manager</span>Raises a rental request with class, dates and cost code; finance approves against budget.</li>
+    <li><span class="who">Supplier</span>Delivers; driver captures proof of delivery; on-rent date set from the geofence arrival, not from paperwork.</li>
+    <li><span class="who">Installer</span>Fits a battery tracker or a CAN tracker if the hire is longer than four weeks; otherwise the supplier&rsquo;s AEMP feed is connected.</li>
+    <li><span class="who">System</span>Daily ledger entries; cap alerts at 80/90/100%; idle-rental alert after 2 days unused.</li>
+    <li><span class="who">Site lead</span>Calls off in the app; the call-off reference and time are stored.</li>
+    <li><span class="who">Finance</span>Imports the supplier invoice (PDF parsed or EDI/CSV); reconciliation runs; findings go to dispute or are accepted; approved bill exports to accounting.</li>
+  </ol>
+  <h3>Delivery with proof</h3>
+  <ol class="steps"><li><span class="who">Dispatcher</span>Creates a delivery with items, window and gate; assigns vehicle and driver.</li><li><span class="who">Driver</span>Starts the job; ETA recalculated every minute and shared with the receiving site and, if allowed, the customer.</li><li><span class="who">Receiver</span>Counts, accepts or rejects quantities with reason and photos, signs on the driver&rsquo;s phone, works offline.</li><li><span class="who">System</span>Quantity discrepancy raises an alert and a credit request; the customer portal shows only that customer&rsquo;s deliveries.</li></ol>
+  <h3>Supplier invoice reconciliation</h3>
+  <ol class="steps"><li><span class="who">Finance</span>Invoice arrives; lines are mapped to contract codes (rent, overtime, damage waiver, transport, fuel, cleaning).</li><li><span class="who">System</span>Re-rates the period from the approved ledger and the contract events, compares code by code with a $1 tolerance.</li><li><span class="who">Finance</span>Sends the generated dispute with evidence, or accepts. Approval is blocked while findings are open.</li></ol>
+  <h3>Tracker installation</h3>
+  <ol class="steps"><li><span class="who">Installer</span>Scans the device IMEI and the asset&rsquo;s QR plate; the device is provisioned to that tenant only.</li><li><span class="who">Installer app</span>Checks power, ignition input, CAN bitrate in listen-only mode and bus resistance; lists the PGNs seen.</li><li><span class="who">Installer</span>Photographs the tap and wiring; the install record closes; the asset starts reporting.</li></ol></div>
+</section>
+
+<section id="ui"><div class="col">
+  <h2><small>UI designs</small>One console, a view per role, and a customer portal that shows only the customer&rsquo;s own work</h2>
+  <p>The prototype in <code>prototype/</code> is a working front end with simulated data: positions move every 5 seconds, alerts can be acknowledged and assigned, recovery options re-rank as weights change, the rate check recalculates, and the CAN decoder decodes what you paste. It opens straight from the file system; no build step.</p></div>
+  <div class="shots">
+    <figure class="wide"><img src="img/map.png" alt="Live map with geofenced sites, roads, a low bridge and equipment markers, with the asset list on the left and EX-209 details on the right"><figcaption>Live map. Black is working, yellow is idle, red is down. The detail panel shows live CAN readings, today&rsquo;s working/idle strip with idle cost, faults and route playback.</figcaption></figure>
+    <figure><img src="img/alerts.png" alt="Alert detail with cost estimate, recommended action and escalation timeline"><figcaption>Alerts: cost and its basis, recommended action, escalation timeline, the rule that fired.</figcaption></figure>
+    <figure><img src="img/plan.png" alt="Recovery plan with ranked options, restart times and cost bars"><figcaption>Recovery plan: ranked options with restart time, cost split and score.</figcaption></figure>
+    <figure><img src="img/billing.png" alt="Invoice check with daily hours calendar and expected versus billed tables"><figcaption>Hours and billing: the rental period day by day, expected against billed.</figcaption></figure>
+    <figure><img src="img/field.png" alt="Three phone screens: inspection, proof of delivery, tracker installation"><figcaption>Field apps: offline inspection, proof of delivery with signature, installer checks.</figcaption></figure>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Role</th><th>Home screen</th><th>Can do</th></tr></thead>
+    <tbody>
+      <tr><td>Fleet manager</td><td>Live map, fleet utilisation, alerts</td><td>Everything on assets, devices, transfers, maintenance; approve ledger adjustments</td></tr>
+      <tr><td>Project manager</td><td>Project dashboard: planned vs actual, idle cost, rentals</td><td>Request and call off rentals, assign equipment to tasks, see project costs</td></tr>
+      <tr><td>Dispatcher</td><td>Deliveries board with ETAs, map</td><td>Create and assign deliveries, transport jobs, re-route</td></tr>
+      <tr><td>Site lead</td><td>Their project&rsquo;s map and alerts (mobile first)</td><td>Acknowledge, log breakdowns, call off, enter hour-meter readings</td></tr>
+      <tr><td>Operator / driver</td><td>Mobile: today&rsquo;s machine or job</td><td>Pre-start inspection, defects, proof of delivery</td></tr>
+      <tr><td>Finance</td><td>Invoices, reconciliation findings, exports</td><td>Approve ledger periods, rate, invoice, dispute, export</td></tr>
+      <tr><td>Administrator</td><td>Users, roles, rules, integrations, plan usage</td><td>Configure tenant, SSO, alert rules, rate cards</td></tr>
+      <tr><td>Customer</td><td>Portal: deliveries, usage, invoices</td><td>Read their own records, sign deliveries, download invoices</td></tr>
+    </tbody></table></div>
+  <div class="col"><p>Reports, each with filters, CSV/XLSX export and a 13-month trend: utilisation, engine and idle hours, idle cost, fuel per hour, maintenance cost and downtime, rental profitability (rented-out revenue against owned cost), project equipment cost by cost code, invoice discrepancies recovered, delivery on-time rate, alert response time (time to acknowledge by severity).</p></div>
+</section>
+
+<section id="mobile"><div class="col">
+  <h2><small>Mobile and offline</small>The phone writes events locally first; the server decides the state</h2>
+  <ul>
+    <li><b>Local store:</b> SQLite (op-sqlite) holding the user&rsquo;s assignments, the assets on their projects, inspection templates, open deliveries and an outbox of mutations.</li>
+    <li><b>Events, not edits:</b> an inspection, a POD, a defect, an hour-meter reading is a new record with a client-generated UUID (<code>client_mutation_id</code>). The server accepts each once; a retry returns the original result. These never conflict.</li>
+    <li><b>The few mutable things</b> (an assignment&rsquo;s status, a delivery&rsquo;s quantities before signature) carry a version number. If the server version moved on, the app shows both values and asks; it never silently overwrites.</li>
+    <li><b>Pull sync</b> by per-table change cursors; push sync drains the outbox in order with exponential backoff. Photos upload separately to S3 by pre-signed URL and attach when done.</li>
+    <li><b>Background location</b> for pickups without a tracker: Android foreground service with a visible notification, iOS significant-change and region monitoring; off outside working hours by policy, so personal time is not tracked.</li>
+    <li><b>BLE:</b> phones and yard gateways report tags they see; an attachment&rsquo;s location is its last sighting with the RSSI and the reporter&rsquo;s position.</li>
+  </ul></div>
+</section>
+
+<section id="security"><div class="col">
+  <h2><small>Security and reliability</small>Isolation is enforced by the database, and every change leaves a record</h2>
+  <ul>
+    <li><b>Tenant isolation:</b> every tenant table has <code>tenant_id</code> and a row-level security policy, forced for the application role. The API sets <code>app.tenant_id</code> per transaction from the verified token. CI runs a test suite that logs in as tenant A and tries to read, update and subscribe to tenant B&rsquo;s data through every endpoint.</li>
+    <li><b>Access:</b> roles hold permissions (<code>ledger:approve</code>, <code>invoice:export</code>); grants carry scope attributes (project, party). Customer users are always party-scoped. Finance and admin require MFA.</li>
+    <li><b>Authentication:</b> OIDC with short-lived access tokens (15 min) and rotating refresh tokens; SSO per tenant. API keys for integrations are scoped, hashed at rest and expire.</li>
+    <li><b>Devices:</b> each device is provisioned to one tenant; unknown IMEIs are rejected and alerted. Trackers on TCP protocols identify only by IMEI, so they connect over a private APN with SIM-locked IPs; MQTT devices use per-device X.509 certificates. Firmware and configuration pushed only from signed profiles.</li>
+    <li><b>Encryption:</b> TLS 1.2+ everywhere; KMS-encrypted storage, backups and S3; operator phone numbers and ID numbers encrypted at field level.</li>
+    <li><b>Audit:</b> <code>audit_log</code> append-only, including support staff access (which needs a tenant-granted, time-limited session).</li>
+    <li><b>Abuse and correctness:</b> rate limits per token and per tenant; idempotency keys on every POST; payload size limits; webhook signatures.</li>
+    <li><b>Backups and recovery:</b> point-in-time recovery for 14 days, daily snapshots copied to a second region, restore drill every quarter. Targets: RPO 5 minutes, RTO 4 hours in phase 1, 1 hour once multi-AZ replicas are in place. NATS streams are replicated across three nodes; trackers buffer up to several thousand records when the server is unreachable.</li>
+    <li><b>Retention:</b> raw frames 90 days; full-resolution positions and CAN readings 13 months; 1-minute aggregates for 7 years; ledger, invoices and audit for 10 years. Configurable per tenant within legal limits; deletion requests handled per operator.</li>
+  </ul></div>
+</section>
+
+<section id="scaling"><div class="col">
+  <h2><small>Scaling</small>A single well-sized database carries the first 5,000 assets</h2>
+  <p>Assumptions per asset per day: 10 engine hours (3 moving at one message per 5 s, 7 stationary at one per 60 s), 14 hours parked at one heartbeat per 15 minutes. That is about 2,700 messages a day, each with position and up to 12 CAN values, about 250 bytes raw.</p></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Fleet</th><th class="n">Messages / day</th><th class="n">Peak msg/s</th><th class="n">Telemetry / day, compressed</th><th>Shape</th></tr></thead>
+    <tbody>
+      <tr><td>500 assets</td><td class="n">1.35 M</td><td class="n">~65</td><td class="n">~35 MB</td><td>Phase 1 stack, smallest sizes</td></tr>
+      <tr><td>5,000 assets</td><td class="n">13.5 M</td><td class="n">~650</td><td class="n">~350 MB</td><td>Phase 1 stack, 8 vCPU database, Go gateways</td></tr>
+      <tr><td>50,000 assets</td><td class="n">135 M</td><td class="n">~6,500</td><td class="n">~3.5 GB</td><td>Redpanda, separate telemetry database, ClickHouse, horizontal processors partitioned by asset</td></tr>
+    </tbody></table></div>
+  <div class="col">
+  <p>Peak assumes 60% of the fleet running at once with moving and stationary machines mixed, times three for the morning start. Compression in TimescaleDB is about 10:1 on this kind of data. Processors partition by asset id, so adding instances splits the asset space; per-asset state stays on one instance.</p>
+  <p>Infrastructure for phase 1 at up to about 2,000 assets runs to roughly $1,800 a month on AWS (Fargate services, a 4 vCPU Timescale service, Redis, three small NATS nodes, S3/CloudFront, a Valhalla instance), before SMS and traffic-API usage. This is an estimate to confirm with the client&rsquo;s region and support needs.</p></div>
+</section>
+
+<section id="roadmap"><div class="col">
+  <h2><small>Roadmap</small>Billing-grade hours by week 20, the commercial engine by week 44</h2></div>
+  <div class="gantt" role="img" aria-label="Roadmap: phase 1 weeks 1 to 20, phase 2 weeks 21 to 44, phase 3 weeks 45 to 64">
+    <div class="axis"><span>Week 1</span><span>16</span><span>32</span><span>48</span><span>64</span></div>
+    <div class="row"><b>Phase 1</b><div class="track"><span class="bar" style="left:0;width:31.25%">Tracking, assets, hours</span></div></div>
+    <div class="row"><span>Foundation, CI/CD, tenancy</span><div class="track"><span class="bar c" style="left:0;width:9.4%"></span></div></div>
+    <div class="row"><span>Devices and ingestion</span><div class="track"><span class="bar c" style="left:3.1%;width:21.9%"></span></div></div>
+    <div class="row"><span>Map, projects, dashboards</span><div class="track"><span class="bar c" style="left:9.4%;width:21.9%"></span></div></div>
+    <div class="row"><span>Pilot with 50 machines</span><div class="track"><span class="bar y" style="left:20.3%;width:10.9%">weeks 14&ndash;20</span></div></div>
+    <div class="row"><b>Phase 2</b><div class="track"><span class="bar" style="left:31.25%;width:37.5%">Commercial and operations</span></div></div>
+    <div class="row"><span>Rentals, rating, invoicing</span><div class="track"><span class="bar c" style="left:31.25%;width:18.75%"></span></div></div>
+    <div class="row"><span>Alerts and recovery plans</span><div class="track"><span class="bar c" style="left:37.5%;width:21.9%"></span></div></div>
+    <div class="row"><span>Logistics, maintenance</span><div class="track"><span class="bar c" style="left:46.9%;width:21.9%"></span></div></div>
+    <div class="row"><b>Phase 3</b><div class="track"><span class="bar" style="left:68.75%;width:31.25%">Prediction, integrations</span></div></div>
+  </div>
+  <div class="two">
+    <div><h3>Phase 1: weeks 1&ndash;20</h3><p>Tenancy, auth, roles, audit. Asset registry with documents. Traccar, bridge, decoders for the first three tracker models, installer app. Engine states, trips, geofences, hours ledger with approval. Live map, playback, filters. Projects, sites, cost codes, assignments, transfers. Fleet and project dashboards. Mobile v1: inspections, assignments, offline sync. Pilot on 50 machines from week 14.</p>
+    <p><b>Done when:</b> pilot machines&rsquo; daily ledger hours are within 2% of their ECU hour meters, and the map updates within 2 s.</p></div>
+    <div><h3>Phase 2: weeks 21&ndash;44</h3><p>Rate cards, contracts, rating engine, invoicing, supplier reconciliation, accounting exports, platform billing. Deliveries, ETA, POD, customer portal. Service plans, work orders, defects. Alert engine, rule builder, escalation, notification delivery with receipts. Recovery-plan engine v1. Truck routing. Mobile v2: driver, BLE, background location.</p>
+    <p><b>Done when:</b> a full month of a pilot tenant&rsquo;s supplier invoices is reconciled by the system, and Critical alerts meet 60 s p95.</p></div>
+  </div>
+  <div class="col"><h3>Phase 3: weeks 45&ndash;64</h3><p>Failure-risk and delay models trained on phase 1&ndash;2 history; fleet right-sizing (which owned classes sit idle, which rentals recur and should be bought); more OEM APIs; fuel probes, load cells, tilt and temperature sensors; video readiness (event-triggered dashcam clips stored against the alert, using camera vendors&rsquo; APIs); ClickHouse for multi-year analytics.</p></div>
+</section>
+
+<section id="effort"><div class="col">
+  <h2><small>Effort</small>About 350 person-weeks with a team of eight to nine</h2></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Work package</th><th class="n">Phase 1</th><th class="n">Phase 2</th><th class="n">Phase 3</th></tr></thead>
+    <tbody>
+      <tr><td>Platform foundation: tenancy, auth, RBAC, audit, CI/CD, Terraform, observability</td><td class="n">14</td><td class="n">4</td><td class="n">2</td></tr>
+      <tr><td>Device ingestion, decoders, provisioning, installer tools, OEM APIs</td><td class="n">16</td><td class="n">4</td><td class="n">12</td></tr>
+      <tr><td>Stream processing: engine states, trips, geofences, ledger writer, rule evaluator</td><td class="n">14</td><td class="n">8</td><td class="n">2</td></tr>
+      <tr><td>Asset registry, projects, sites, assignments, transfers</td><td class="n">18</td><td class="n">2</td><td class="n"></td></tr>
+      <tr><td>Live map, playback, dashboards and reports</td><td class="n">20</td><td class="n">6</td><td class="n">8</td></tr>
+      <tr><td>Rentals, rating, invoicing, reconciliation, accounting exports, platform billing</td><td class="n"></td><td class="n">32</td><td class="n"></td></tr>
+      <tr><td>Logistics, ETA, truck routing, POD, customer portal</td><td class="n"></td><td class="n">26</td><td class="n"></td></tr>
+      <tr><td>Maintenance, inspections, work orders</td><td class="n"></td><td class="n">10</td><td class="n"></td></tr>
+      <tr><td>Alerts, rule builder, escalation, notification delivery</td><td class="n"></td><td class="n">18</td><td class="n"></td></tr>
+      <tr><td>Recovery-plan engine, then predictive models</td><td class="n"></td><td class="n">10</td><td class="n">30</td></tr>
+      <tr><td>Mobile apps and offline sync</td><td class="n">18</td><td class="n">14</td><td class="n">4</td></tr>
+      <tr><td>Sensors and video readiness</td><td class="n"></td><td class="n"></td><td class="n">10</td></tr>
+      <tr><td>QA, test automation, performance and security testing</td><td class="n">12</td><td class="n">14</td><td class="n">10</td></tr>
+      <tr><td>Product design</td><td class="n">8</td><td class="n">8</td><td class="n"></td></tr>
+      <tr class="t"><td>Total person-weeks: 354</td><td class="n">120</td><td class="n">156</td><td class="n">78</td></tr>
+    </tbody></table></div>
+  <div class="col"><p>Team: tech lead (architecture, Go), two Python engineers, one Go engineer, two web engineers, two mobile engineers from week 6, one QA engineer, half a DevOps engineer, half a product designer, a product manager, and a hardware installation specialist on contract for pilots. Estimates assume the client provides access to pilot machines and a sample of real supplier invoices and contracts by week 8.</p></div>
+</section>
+
+<section id="risks"><div class="col">
+  <h2><small>Technical risks</small>The hard parts are data quality and contracts, not servers</h2></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Machines broadcast fewer J1939 parameters than expected, or put them in proprietary PGNs</td><td>High</td><td>Medium</td><td>Capture CAN traffic at install; qualify each make/model in the pilot; fall back to ignition hours flagged <code>suspect</code>; use the OEM API where available</td></tr>
+      <tr><td>Supplier contracts have rules the engine does not model (minimum hire periods, weekend rates, fuel surcharges)</td><td>High</td><td>High</td><td>Collect 20 real contracts before phase 2; rules as versioned data; golden tests per supplier; manual line type with approval as a safety valve</td></tr>
+      <tr><td>OEM APIs (AEMP 2.0) are late, rate-limited or differ by manufacturer</td><td>Medium</td><td>Medium</td><td>Use them for hours and faults backfill, not live tracking; show data age; per-OEM adapters with contract tests</td></tr>
+      <tr><td>Alert fatigue makes people ignore Critical alerts</td><td>Medium</td><td>High</td><td>Conservative defaults; grouping and cooldowns; monthly report of rules with low action rates; cost estimate on each alert to sort by value</td></tr>
+      <tr><td>Installers damage a bus or a warranty claim follows a splice</td><td>Low</td><td>High</td><td>Listen-only, contactless readers, resistance check before connecting, photo record, installer training and certification</td></tr>
+      <tr><td>Cellular data cost of 5 s reporting</td><td>Medium</td><td>Medium</td><td>5 s only while moving; data allowance per device monitored with alerts; Codec 8E with only changed values</td></tr>
+      <tr><td>Phone OS limits stop background location and BLE scanning</td><td>Medium</td><td>Low</td><td>Hardware trackers on all equipment that matters; phones only for pickups and tags; follow platform rules on foreground services</td></tr>
+      <tr><td>Cross-tenant data exposure through a new endpoint</td><td>Low</td><td>High</td><td>Row-level security under the application; automated cross-tenant tests in CI; party-scoped tokens for customers</td></tr>
+      <tr><td>Traccar becomes a bottleneck before the Go gateways are ready</td><td>Low</td><td>Medium</td><td>Load test at 2&times; expected devices in phase 1; normalised contract lets gateways replace it protocol by protocol</td></tr>
+      <tr><td>TimescaleDB is not offered on RDS or Aurora</td><td>Certain</td><td>Low</td><td>Timescale Cloud on AWS in the same region, or self-managed on EC2 with Patroni; plain Postgres partitioning as a fallback</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="repo"><div class="col">
+  <h2><small>Repository</small>What is built and how to run it</h2>
+  <div class="scroll"><table>
+    <tbody>
+      <tr><td><code>prototype/</code></td><td>Interactive front end: live map, alerts, recovery plan, hours and billing, projects, field apps, devices, customer portal. Open <code>prototype/index.html</code>.</td></tr>
+      <tr><td><code>reference/billing/</code></td><td>Hours ledger, rating engine (time and meter bases), reconciliation, chargebacks. <code>python -m pytest</code> runs 17 tests; <code>python -m yardline_billing.example</code> prints the worked examples.</td></tr>
+      <tr><td><code>reference/j1939/</code></td><td>Go decoder: identifiers, key PGNs, not-available rules, DM1, BAM reassembly. <code>go test ./...</code> runs 13 tests.</td></tr>
+      <tr><td><code>db/</code></td><td>PostgreSQL 16 schema with PostGIS, TimescaleDB, ledger triggers and row-level security; smoke test for the ledger rules.</td></tr>
+      <tr><td><code>deploy/</code></td><td>Phase 1 container layout as a Compose file, the shape the Terraform modules reproduce on ECS.</td></tr>
+      <tr><td><code>proposal/</code></td><td>This document; <code>submission/</code> holds the PDF and screenshots.</td></tr>
+    </tbody></table></div>
+  <p>Company, people, suppliers and figures in the examples and the prototype are invented for illustration.</p></div>
+</section>
+</main>
+<footer><div class="wrap">Yardline, construction fleet and equipment tracking platform. Technical proposal, December 2026.</div></footer>
+</body>
+</html>

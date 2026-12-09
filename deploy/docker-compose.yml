@@ -1,0 +1,50 @@
+# Phase 1 stack on one host (or one ECS/Fargate service group). Not for production secrets:
+# real deployments read credentials from AWS Secrets Manager via the task role.
+services:
+  db:
+    image: timescale/timescaledb-ha:pg16          # PostgreSQL 16 + TimescaleDB + PostGIS
+    environment:
+      POSTGRES_PASSWORD: dev-only
+    volumes: [db:/home/postgres/pgdata]
+    ports: ["5432:5432"]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "no"]   # live positions only; rebuilt from the stream
+
+  nats:
+    image: nats:2.10
+    command: ["-js", "-sd", "/data"]
+    volumes: [nats:/data]
+
+  traccar:                                        # tracker protocols in phase 1
+    image: traccar/traccar:6.5
+    ports:
+      - "5027:5027"                               # Teltonika
+      - "5004:5004"                               # Queclink
+    volumes: [./traccar.xml:/opt/traccar/conf/traccar.xml:ro]
+
+  bridge:                                         # Traccar event forwarder -> normalized NATS subjects
+    build: ../services/bridge
+    depends_on: [nats, traccar]
+
+  api:                                            # FastAPI modular monolith
+    build: ../services/api
+    environment:
+      DATABASE_URL: postgresql://postgres:dev-only@db:5432/yardline
+      NATS_URL: nats://nats:4222
+      REDIS_URL: redis://redis:6379/0
+    depends_on: [db, redis, nats]
+    ports: ["8000:8000"]
+
+  stream:                                         # Go: engine states, geofences, rules, ledger writer
+    build: ../services/stream
+    depends_on: [nats, redis, db]
+
+  web:
+    build: ../web
+    ports: ["3000:80"]
+
+volumes:
+  db: {}
+  nats: {}
